@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>One Love, Every Language — Scroll-Driven Typographic Portrait</title>
 
   <!-- Google Fonts: Cormorant Garamond (poetic captions) & Inter (minimal UI) -->
@@ -18,8 +18,10 @@
       --bg-noir: #070606;
       --ivory: #f6ead6;
       --champagne: #e8c49a;
-      --glass-bg: rgba(14, 11, 10, 0.72);
-      --glass-border: rgba(232, 196, 154, 0.16);
+      --glass-bg: rgba(14, 11, 10, 0.74);
+      --glass-border: rgba(232, 196, 154, 0.18);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     * {
@@ -30,6 +32,7 @@
     html {
       scroll-behavior: auto;
       background-color: var(--bg-noir);
+      overscroll-behavior-y: none;
     }
 
     body {
@@ -39,6 +42,7 @@
       color: var(--ivory);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       overflow-x: hidden;
+      overscroll-behavior-y: none;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -46,17 +50,20 @@
     #scrollTrack {
       position: relative;
       width: 100%;
-      height: 480vh;
+      height: 460vh;
+      touch-action: pan-y;
     }
 
-    /* Sticky full-viewport canvas stage */
+    /* Sticky full-viewport canvas stage with dvh fallback */
     #stickyStage {
       position: sticky;
       top: 0;
       width: 100%;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       background-color: var(--bg-noir);
+      touch-action: pan-y;
     }
 
     #portraitCanvas {
@@ -64,6 +71,7 @@
       width: 100%;
       height: 100%;
       cursor: crosshair;
+      touch-action: pan-y;
     }
 
     .serif-editorial {
@@ -77,14 +85,28 @@
         circle at center,
         rgba(7, 6, 6, 0) 40%,
         rgba(7, 6, 6, 0.48) 76%,
-        rgba(7, 6, 6, 0.90) 100%
+        rgba(7, 6, 6, 0.92) 100%
       );
+    }
+
+    /* Safe-area header & footer positioning */
+    .safe-header {
+      top: calc(1.5rem + var(--safe-top));
+    }
+    .safe-bottom-bar {
+      bottom: calc(1rem + var(--safe-bottom));
+    }
+    .safe-scroll-prompt {
+      bottom: calc(5.25rem + var(--safe-bottom));
+    }
+    .safe-tune-popover {
+      bottom: calc(4.75rem + var(--safe-bottom));
     }
 
     /* Poetic whisper caption */
     .poetic-caption {
-      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
       text-shadow: 0 2px 28px rgba(232, 196, 154, 0.38), 0 1px 14px rgba(7, 6, 6, 0.95);
     }
 
@@ -125,23 +147,23 @@
       animation: floatDown 2s ease-in-out infinite;
     }
     #scrollPrompt {
-      transition: opacity 0.55s ease, transform 0.55s ease;
+      transition: opacity 0.5s ease, transform 0.5s ease;
     }
 
-    /* Compact range sliders */
+    /* Studio range sliders (thumb-friendly) */
     input[type="range"].studio-slider {
       -webkit-appearance: none;
       appearance: none;
-      height: 3px;
-      background: rgba(246, 234, 214, 0.2);
+      height: 4px;
+      background: rgba(246, 234, 214, 0.22);
       border-radius: 999px;
       outline: none;
     }
     input[type="range"].studio-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 12px;
-      height: 12px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
       background: var(--champagne);
       border: 2px solid #070606;
@@ -149,12 +171,22 @@
       cursor: pointer;
     }
     input[type="range"].studio-slider::-moz-range-thumb {
-      width: 12px;
-      height: 12px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
       background: var(--champagne);
       border: 2px solid #070606;
       cursor: pointer;
+    }
+
+    /* Brief fade-in loader */
+    #stageLoader {
+      transition: opacity 0.55s ease;
+    }
+
+    /* Mobile Tune popover */
+    #mobileTunePopover {
+      transition: opacity 0.22s ease, transform 0.22s ease;
     }
 
     /* Drag & drop overlay */
@@ -178,7 +210,13 @@
 </head>
 <body>
 
-  <!-- Tall Scroll Container (480vh) -->
+  <!-- Brief Fade-in Loader -->
+  <div id="stageLoader" class="fixed inset-0 z-50 bg-[#070606] flex flex-col items-center justify-center gap-3 pointer-events-none">
+    <span class="serif-editorial italic text-2xl sm:text-3xl text-[#f6ead6] tracking-wide opacity-90">I love you</span>
+    <div class="w-16 h-[1px] bg-gradient-to-r from-transparent via-[#e8c49a]/70 to-transparent"></div>
+  </div>
+
+  <!-- Tall Scroll Container (460vh) -->
   <div id="scrollTrack">
     <!-- Sticky Full-Screen Canvas Stage -->
     <div id="stickyStage">
@@ -188,7 +226,7 @@
       <div class="vignette-overlay absolute inset-0 z-10"></div>
 
       <!-- Poetic Whisper Caption (Top Center) -->
-      <header class="absolute top-7 sm:top-10 left-0 right-0 z-20 flex justify-center pointer-events-none px-4 text-center">
+      <header class="safe-header absolute left-0 right-0 z-20 flex justify-center pointer-events-none px-4 text-center">
         <h1 id="poeticCaption" class="serif-editorial poetic-caption italic font-normal text-2xl sm:text-4xl tracking-wide text-[#f6ead6] opacity-0 translate-y-2">
           One phrase.
         </h1>
@@ -202,8 +240,8 @@
       </div>
 
       <!-- Animated Scroll Prompt (Visible at Scroll 0%, Fades Out on Scroll) -->
-      <div id="scrollPrompt" class="ui-chrome absolute bottom-24 sm:bottom-24 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 pointer-events-none">
-        <span class="text-[11px] sm:text-xs uppercase tracking-[0.26em] text-[#e8c49a]/85 font-light">Scroll down to reveal</span>
+      <div id="scrollPrompt" class="ui-chrome safe-scroll-prompt absolute left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 pointer-events-none">
+        <span class="text-[11px] sm:text-xs uppercase tracking-[0.26em] text-[#e8c49a]/85 font-light whitespace-nowrap">Scroll down to reveal</span>
         <div class="scroll-chevron flex flex-col items-center">
           <div class="w-px h-5 bg-gradient-to-b from-transparent to-[#e8c49a]/80"></div>
           <svg class="w-3.5 h-3.5 text-[#e8c49a] -mt-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -220,47 +258,69 @@
         <span id="langTooltipPhrase" class="text-[11px] sm:text-xs text-[#e8c49a]/90 truncate">I love you</span>
       </div>
 
-      <!-- Discreet Floating Bottom Control Pill -->
-      <div id="controlPill" class="ui-chrome fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 glass-surface rounded-full px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-2 sm:gap-3.5 max-w-[95vw] transition-opacity duration-300">
+      <!-- Mobile Floating Tune Popover (Clarity & Contrast) -->
+      <div id="mobileTunePopover" class="ui-chrome md:hidden safe-tune-popover fixed left-1/2 -translate-x-1/2 z-40 glass-surface rounded-2xl px-4 py-3.5 w-[min(88vw,300px)] flex flex-col gap-3 opacity-0 pointer-events-none translate-y-2">
+        <div class="flex items-center justify-between text-xs text-[#f6ead6]/85">
+          <span>Clarity</span>
+          <span id="mobileClarityVal" class="text-[#e8c49a] tabular-nums">18%</span>
+        </div>
+        <input id="sliderClarityMobile" type="range" min="0" max="45" value="18" class="studio-slider w-full" />
+
+        <div class="flex items-center justify-between text-xs text-[#f6ead6]/85 mt-1">
+          <span>Contrast</span>
+          <span id="mobileContrastVal" class="text-[#e8c49a] tabular-nums">125%</span>
+        </div>
+        <input id="sliderContrastMobile" type="range" min="90" max="175" value="125" class="studio-slider w-full" />
+      </div>
+
+      <!-- Responsive Thumb-Friendly Bottom Control Pill -->
+      <div id="controlPill" class="ui-chrome safe-bottom-bar fixed left-1/2 -translate-x-1/2 z-40 glass-surface rounded-full px-2.5 py-1.5 sm:px-4 sm:py-2 flex items-center gap-1.5 sm:gap-3 max-w-[96vw] transition-opacity duration-300">
         <!-- Upload Photo -->
-        <button id="btnUpload" class="glass-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-medium text-[#f6ead6] border border-transparent cursor-pointer shrink-0" title="Upload Photo (or drag & drop anywhere)">
-          <svg class="w-3.5 h-3.5 text-[#e8c49a]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <button id="btnUpload" class="glass-btn flex items-center gap-1.5 px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-full text-xs font-medium text-[#f6ead6] border border-transparent cursor-pointer shrink-0" title="Upload Photo (or drag & drop anywhere)">
+          <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#e8c49a]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
           </svg>
-          <span class="hidden sm:inline">Upload Photo</span>
+          <span>Photo</span>
         </button>
 
         <div class="w-px h-4 bg-[#f6ead6]/15 shrink-0"></div>
 
-        <!-- Clarity Slider -->
-        <label class="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-[#f6ead6]/75 shrink-0" title="Photo Clarity Blend">
-          <span>Clarity</span>
-          <input id="sliderClarity" type="range" min="0" max="45" value="18" class="studio-slider w-12 sm:w-16" />
-        </label>
+        <!-- Desktop Inline Sliders (md+) -->
+        <div class="hidden md:flex items-center gap-3 shrink-0">
+          <label class="flex items-center gap-1.5 text-[11px] text-[#f6ead6]/75" title="Photo Clarity Blend">
+            <span>Clarity</span>
+            <input id="sliderClarity" type="range" min="0" max="45" value="18" class="studio-slider w-16" />
+          </label>
+          <label class="flex items-center gap-1.5 text-[11px] text-[#f6ead6]/75" title="Portrait Contrast">
+            <span>Contrast</span>
+            <input id="sliderContrast" type="range" min="90" max="175" value="125" class="studio-slider w-16" />
+          </label>
+          <div class="w-px h-4 bg-[#f6ead6]/15"></div>
+        </div>
 
-        <!-- Contrast Slider -->
-        <label class="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-[#f6ead6]/75 shrink-0" title="Portrait Contrast">
-          <span>Contrast</span>
-          <input id="sliderContrast" type="range" min="90" max="175" value="125" class="studio-slider w-12 sm:w-16" />
-        </label>
-
-        <div class="w-px h-4 bg-[#f6ead6]/15 shrink-0 hidden sm:block"></div>
+        <!-- Mobile Tune Popover Toggle (<md) -->
+        <button id="btnMobileTune" class="md:hidden glass-btn flex items-center gap-1 px-3 py-2 rounded-full text-xs text-[#f6ead6]/90 border border-transparent cursor-pointer shrink-0" title="Adjust Clarity & Contrast">
+          <svg class="w-4 h-4 text-[#e8c49a]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+          </svg>
+          <span>Tune</span>
+        </button>
 
         <!-- Tone Switcher -->
-        <button id="btnTone" class="glass-btn px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] text-[#e8c49a] border border-[#e8c49a]/25 cursor-pointer shrink-0 whitespace-nowrap" title="Switch Film Color Tone">
+        <button id="btnTone" class="glass-btn px-3 py-2 sm:px-2.5 sm:py-1 rounded-full text-xs sm:text-[11px] text-[#e8c49a] border border-[#e8c49a]/25 cursor-pointer shrink-0 whitespace-nowrap" title="Switch Film Color Tone">
           Sepia Rose
         </button>
 
         <!-- Gift Mode Toggle (Eye Icon / Press H) -->
-        <button id="btnGiftMode" class="glass-btn p-1.5 rounded-full text-[#f6ead6]/80 border border-transparent cursor-pointer shrink-0" title="Gift Mode — Hide UI (Press H)">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <button id="btnGiftMode" class="glass-btn p-2 sm:p-1.5 rounded-full text-[#f6ead6]/80 border border-transparent cursor-pointer shrink-0" title="Gift Mode — Hide UI (Press H)">
+          <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
           </svg>
         </button>
       </div>
 
       <!-- Subtle Gift Mode Exit Button -->
-      <button id="giftExitHint" class="fixed bottom-4 right-4 z-50 opacity-0 pointer-events-none glass-surface rounded-full px-3 py-1.5 text-[11px] text-[#f6ead6] cursor-pointer transition-opacity duration-300" title="Exit Gift Mode (H)">
+      <button id="giftExitHint" class="safe-bottom-bar fixed right-4 z-50 opacity-0 pointer-events-none glass-surface rounded-full px-3.5 py-2 text-xs text-[#f6ead6] cursor-pointer transition-opacity duration-300" title="Exit Gift Mode (H)">
         Exit Gift Mode
       </button>
     </div>
@@ -286,7 +346,7 @@
     // =========================================================================
     // PERSONAL PHOTO SETTING:
     // Put your photo filename here (e.g. "my-photo.jpg") when hosting online.
-    // Leave empty ("") to use the built-in artistic studio placeholder portrait.
+    // If it is missing or fails to load, the built-in studio portrait is used.
     // =========================================================================
     const CUSTOM_PHOTO_URL = "my-photo.jpg";
 
@@ -360,12 +420,13 @@
 
     /**
      * =========================================================================
-     * DOM REFERENCES & ENGINE CONFIGURATION
+     * DOM REFERENCES & ADAPTIVE ENGINE CONFIGURATION
      * =========================================================================
      */
     const canvas = document.getElementById("portraitCanvas");
     const ctx = canvas.getContext("2d", { alpha: false });
 
+    const stageLoader = document.getElementById("stageLoader");
     const captionEl = document.getElementById("poeticCaption");
     const scrollPromptEl = document.getElementById("scrollPrompt");
     const scrollProgressBar = document.getElementById("scrollProgressBar");
@@ -376,8 +437,8 @@
     const dropOverlay = document.getElementById("dropOverlay");
     const toastBox = document.getElementById("toastBox");
 
-    // 3600x3600 per-pixel compositing on desktop, 2400x2400 on mobile for smooth memory usage
-    const ENGINE_SIZE = window.innerWidth >= 768 ? 3600 : 2400;
+    // Adaptive offscreen resolution: 1800px small mobile, 2400px tablet, 3200px desktop
+    const ENGINE_SIZE = window.innerWidth < 640 ? 1800 : (window.innerWidth < 1024 ? 2400 : 3200);
 
     // Offscreen canvases
     const textMaskCanvas = document.createElement("canvas");
@@ -410,27 +471,34 @@
       sharpen: 0.68    // 3x3 unsharp-mask edge sharpening
     };
 
-    // Spatial lookup grid for language hover tooltips
+    // Spatial lookup grid for language tooltips
     let rowData = [];
     let rowHeightPx = 22;
     let currentSourceImage = null;
 
-    // Viewport state
+    // Viewport state (with anti-jitter tracking for mobile address bar)
     let viewW = window.innerWidth;
     let viewH = window.innerHeight;
+    let lastResizeW = viewW;
+    let lastResizeH = viewH;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     // Scroll-driven reveal state (0.0 at top -> 1.0 at bottom)
     let targetScroll = 0;
     let smoothScroll = 0;
     let currentCaption = "";
+    let lastFrameTime = performance.now();
+    let needsRender = true;
 
-    // Pointer / Spotlight state
+    // Pointer / Spotlight state (suppressed during vertical touch scroll)
     const pointer = {
       active: false,
       x: -1000,
       y: -1000,
-      hoveredItem: null
+      hoveredItem: null,
+      touchStartX: 0,
+      touchStartY: 0,
+      isScrollingTouch: false
     };
 
     /**
@@ -444,6 +512,10 @@
 
     function easeOutCubic(t) {
       return 1 - Math.pow(1 - t, 3);
+    }
+
+    function requestRender() {
+      needsRender = true;
     }
 
     function showToast(msg) {
@@ -482,7 +554,7 @@
           captionEl.textContent = next;
           captionEl.style.opacity = "1";
           captionEl.style.transform = "translateY(0px)";
-        }, 180);
+        }, 160);
       } else {
         captionEl.style.opacity = "1";
         captionEl.style.transform = "translateY(0px)";
@@ -507,8 +579,7 @@
       heroOnlyCtx.clearRect(0, 0, S, S);
       uniformTextCtx.clearRect(0, 0, S, S);
 
-      // ~23px on 3600px canvas -> 14,000+ dense phrases
-      const fontSize = Math.round(S * 0.0065);
+      const fontSize = Math.round(S * 0.0066);
       rowHeightPx = Math.round(fontSize * 0.96);
       const numRows = Math.ceil(S / rowHeightPx);
       const centerRow = Math.floor(numRows / 2);
@@ -521,7 +592,7 @@
       uniformTextCtx.font = fontStack;
       uniformTextCtx.textBaseline = "middle";
 
-      const gap = Math.max(4, Math.round(fontSize * 0.28));
+      const gap = Math.max(3, Math.round(fontSize * 0.28));
 
       // Deterministic PRNG for even visual texture
       let seed = 2026;
@@ -611,7 +682,7 @@
 
     /**
      * =========================================================================
-     * 2. BUILT-IN HIGH-CONTRAST STUDIO PLACEHOLDER PORTRAIT (OFFLINE)
+     * 2. BUILT-IN HIGH-CONTRAST STUDIO PLACEHOLDER PORTRAIT (OFFLINE FALLBACK)
      * =========================================================================
      */
     function drawHighArtPlaceholder(targetCtx, S) {
@@ -823,7 +894,7 @@
 
     /**
      * =========================================================================
-     * 3. IMAGE PROCESSING & 3600x3600 PER-PIXEL COMPOSITING PIPELINE
+     * 3. IMAGE PROCESSING (900x900) & PER-PIXEL COMPOSITING PIPELINE
      * =========================================================================
      */
     function processPhotoAndComposite() {
@@ -870,7 +941,7 @@
         }
         const range = Math.max(24, high - low);
 
-        // B. 3x3 Unsharp-mask edge sharpening
+        // B. 3x3 Unsharp-mask edge sharpening + S-curve contrast + film grading
         const srcCopy = new Uint8ClampedArray(data);
         const sharpAmt = tune.sharpen * 1.15;
         const contrast = tune.contrast;
@@ -924,7 +995,6 @@
               outG = lum;
               outB = lum;
             } else {
-              // True Color
               outR = clamp(r * 1.03, 0, 1);
               outG = clamp(g * 1.01, 0, 1);
               outB = clamp(b * 0.99, 0, 1);
@@ -943,7 +1013,7 @@
 
         wCtx.putImageData(imgData, 0, 0);
 
-        // Feathered vignette so portrait edges blend seamlessly into #070606
+        // Feathered radial vignette
         const vig = wCtx.createRadialGradient(P * 0.5, P * 0.5, P * 0.34, P * 0.5, P * 0.5, P * 0.52);
         vig.addColorStop(0, "rgba(7, 6, 6, 0)");
         vig.addColorStop(0.75, "rgba(7, 6, 6, 0.38)");
@@ -968,11 +1038,13 @@
       compositeCtx.globalCompositeOperation = "source-in";
       compositeCtx.drawImage(photoProcCanvas, 0, 0);
       compositeCtx.globalCompositeOperation = "source-over";
+
+      requestRender();
     }
 
     /**
      * =========================================================================
-     * 4. SCROLL MAPPING & SPATIAL LANGUAGE LOOKUP
+     * 4. SCROLL MAPPING, VIEWPORT FRUSTUM CULLING & SPATIAL LANGUAGE LOOKUP
      * =========================================================================
      */
     function getScrollMetrics(p) {
@@ -983,6 +1055,29 @@
       const offsetX = (viewW - drawSize) * 0.5;
       const offsetY = (viewH - drawSize) * 0.5;
       return { zoom, drawSize, offsetX, offsetY };
+    }
+
+    /**
+     * Viewport Frustum Culling:
+     * Only blits the visible slice of the offscreen canvas to the screen,
+     * keeping 60/120fps silky smooth even at 14x macro zoom on mobile.
+     */
+    function drawCroppedLayer(sourceCanvas, offsetX, offsetY, drawSize) {
+      const visLeft = Math.max(0, offsetX);
+      const visTop = Math.max(0, offsetY);
+      const visRight = Math.min(viewW, offsetX + drawSize);
+      const visBottom = Math.min(viewH, offsetY + drawSize);
+      const visW = visRight - visLeft;
+      const visH = visBottom - visTop;
+      if (visW <= 0 || visH <= 0) return;
+
+      const scaleToSrc = ENGINE_SIZE / drawSize;
+      const sx = (visLeft - offsetX) * scaleToSrc;
+      const sy = (visTop - offsetY) * scaleToSrc;
+      const sw = visW * scaleToSrc;
+      const sh = visH * scaleToSrc;
+
+      ctx.drawImage(sourceCanvas, sx, sy, sw, sh, visLeft, visTop, visW, visH);
     }
 
     function lookupLanguageAtScreen(sx, sy) {
@@ -1014,24 +1109,40 @@
 
     function updateTargetScroll() {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      targetScroll = clamp(window.scrollY / maxScroll, 0, 1);
+      const next = clamp(window.scrollY / maxScroll, 0, 1);
+      if (Math.abs(next - targetScroll) > 0.00001) {
+        targetScroll = next;
+        requestRender();
+      }
     }
 
     window.addEventListener("scroll", updateTargetScroll, { passive: true });
 
     /**
      * =========================================================================
-     * 5. MAIN 60FPS RENDER LOOP (BUTTERY-SMOOTH LERP)
+     * 5. FRAMERATE-INDEPENDENT 60/120FPS RENDER LOOP WITH IDLE SKIPPING
      * =========================================================================
      */
-    function render() {
+    function render(now) {
       requestAnimationFrame(render);
 
-      // Smooth lerp interpolation of scroll progress
-      smoothScroll += (targetScroll - smoothScroll) * 0.085;
-      if (Math.abs(targetScroll - smoothScroll) < 0.0001) {
+      const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+      lastFrameTime = now;
+
+      const diff = targetScroll - smoothScroll;
+      if (Math.abs(diff) > 0.00015) {
+        // Framerate-independent exponential damping
+        const factor = 1 - Math.exp(-dt * 9.5);
+        smoothScroll += diff * factor;
+        needsRender = true;
+      } else if (smoothScroll !== targetScroll) {
         smoothScroll = targetScroll;
+        needsRender = true;
       }
+
+      // Smart idle-frame skipping: saves GPU & battery when nothing changed
+      if (!needsRender) return;
+      needsRender = false;
 
       const p = smoothScroll;
 
@@ -1065,31 +1176,31 @@
       // Layer 1: Subtle adjustable photo clarity blend (strictly 0% at scroll 0%)
       if (photoReveal > 0.002 && tune.clarity > 0.001) {
         ctx.globalAlpha = photoReveal * tune.clarity;
-        ctx.drawImage(photoProcCanvas, offsetX, offsetY, drawSize, drawSize);
+        drawCroppedLayer(photoProcCanvas, offsetX, offsetY, drawSize);
       }
 
-      // Layer 2: Surrounding 60-language uniform warm text (fades in as user begins scrolling, fades out as portrait takes over)
+      // Layer 2: Surrounding 60-language uniform warm text
       if (surroundingAlpha > 0.002 && photoReveal < 0.995) {
         ctx.globalAlpha = surroundingAlpha * (1 - photoReveal);
-        ctx.drawImage(uniformTextCanvas, offsetX, offsetY, drawSize, drawSize);
+        drawCroppedLayer(uniformTextCanvas, offsetX, offsetY, drawSize);
       }
 
-      // Layer 3: Ultra-sharp per-pixel composited typographic portrait (emerges strictly on scroll)
+      // Layer 3: Ultra-sharp per-pixel composited typographic portrait
       if (photoReveal > 0.002) {
         ctx.globalAlpha = photoReveal;
-        ctx.drawImage(compositeCanvas, offsetX, offsetY, drawSize, drawSize);
+        drawCroppedLayer(compositeCanvas, offsetX, offsetY, drawSize);
       }
 
-      // Layer 4: Glowing center hero "I love you" (100% crisp at scroll 0%, smoothly melts into portrait)
+      // Layer 4: Glowing center hero "I love you"
       if (heroGlowAlpha > 0.002) {
         ctx.globalAlpha = heroGlowAlpha;
-        ctx.drawImage(heroOnlyCanvas, offsetX, offsetY, drawSize, drawSize);
+        drawCroppedLayer(heroOnlyCanvas, offsetX, offsetY, drawSize);
       }
 
       ctx.globalAlpha = 1;
 
       // Layer 5: Interactive hover/touch spotlight & thin circular reticle
-      if (pointer.active && p > 0.12) {
+      if (pointer.active && !pointer.isScrollingTouch && p > 0.12) {
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
         const spotR = 110;
@@ -1118,7 +1229,7 @@
       ctx.restore();
 
       // Layer 6: Floating language pill under pointer
-      if (pointer.active && p > 0.12) {
+      if (pointer.active && !pointer.isScrollingTouch && p > 0.12) {
         const hit = lookupLanguageAtScreen(pointer.x, pointer.y);
         if (hit) {
           if (pointer.hoveredItem !== hit) {
@@ -1127,7 +1238,7 @@
             tooltipPhraseEl.textContent = hit.text;
           }
           const tx = clamp(pointer.x, 90, viewW - 90);
-          const ty = Math.max(58, pointer.y - 38);
+          const ty = Math.max(58, pointer.y - 40);
           tooltipEl.style.transform = `translate(${tx}px, ${ty}px) translate(-50%, -50%)`;
           tooltipEl.style.opacity = "1";
         } else {
@@ -1140,37 +1251,61 @@
 
     /**
      * =========================================================================
-     * 6. POINTER SPOTLIGHT, UPLOAD, DRAG-AND-DROP & STUDIO CONTROLS
+     * 6. POINTER SPOTLIGHT, MOBILE TOUCH FILTERING & STUDIO CONTROLS
      * =========================================================================
      */
     canvas.addEventListener("mousemove", (e) => {
       pointer.active = true;
+      pointer.isScrollingTouch = false;
       pointer.x = e.clientX;
       pointer.y = e.clientY;
+      requestRender();
     });
 
     canvas.addEventListener("mouseleave", () => {
       pointer.active = false;
+      requestRender();
     });
 
     canvas.addEventListener("touchstart", (e) => {
       if (e.touches.length === 1) {
+        pointer.touchStartX = e.touches[0].clientX;
+        pointer.touchStartY = e.touches[0].clientY;
+        pointer.isScrollingTouch = false;
         pointer.active = true;
         pointer.x = e.touches[0].clientX;
         pointer.y = e.touches[0].clientY;
+        requestRender();
       }
     }, { passive: true });
 
     canvas.addEventListener("touchmove", (e) => {
       if (e.touches.length === 1) {
-        pointer.active = true;
-        pointer.x = e.touches[0].clientX;
-        pointer.y = e.touches[0].clientY;
+        const dx = Math.abs(e.touches[0].clientX - pointer.touchStartX);
+        const dy = Math.abs(e.touches[0].clientY - pointer.touchStartY);
+        // Suppress spotlight & tooltip when user is vertically scrolling
+        if (dy > 8 && dy > dx) {
+          if (!pointer.isScrollingTouch) {
+            pointer.isScrollingTouch = true;
+            pointer.active = false;
+            requestRender();
+          }
+          return;
+        }
+        if (!pointer.isScrollingTouch) {
+          pointer.x = e.touches[0].clientX;
+          pointer.y = e.touches[0].clientY;
+          requestRender();
+        }
       }
     }, { passive: true });
 
     canvas.addEventListener("touchend", () => {
-      setTimeout(() => { pointer.active = false; }, 1100);
+      setTimeout(() => {
+        pointer.active = false;
+        pointer.isScrollingTouch = false;
+        requestRender();
+      }, 950);
     }, { passive: true });
 
     // Photo upload
@@ -1211,19 +1346,64 @@
       }
     });
 
-    // Clarity & Contrast sliders
+    // Synced Desktop & Mobile Sliders
     const sliderClarity = document.getElementById("sliderClarity");
     const sliderContrast = document.getElementById("sliderContrast");
+    const sliderClarityMobile = document.getElementById("sliderClarityMobile");
+    const sliderContrastMobile = document.getElementById("sliderContrastMobile");
+    const mobileClarityVal = document.getElementById("mobileClarityVal");
+    const mobileContrastVal = document.getElementById("mobileContrastVal");
 
-    sliderClarity.addEventListener("input", () => {
-      tune.clarity = sliderClarity.value / 100;
-    });
+    function setClarity(val) {
+      sliderClarity.value = val;
+      sliderClarityMobile.value = val;
+      mobileClarityVal.textContent = `${val}%`;
+      tune.clarity = val / 100;
+      requestRender();
+    }
 
     let reprocessTimer = null;
-    sliderContrast.addEventListener("input", () => {
-      tune.contrast = sliderContrast.value / 100;
+    function setContrast(val) {
+      sliderContrast.value = val;
+      sliderContrastMobile.value = val;
+      mobileContrastVal.textContent = `${val}%`;
+      tune.contrast = val / 100;
       clearTimeout(reprocessTimer);
       reprocessTimer = setTimeout(processPhotoAndComposite, 55);
+    }
+
+    sliderClarity.addEventListener("input", () => setClarity(sliderClarity.value));
+    sliderClarityMobile.addEventListener("input", () => setClarity(sliderClarityMobile.value));
+    sliderContrast.addEventListener("input", () => setContrast(sliderContrast.value));
+    sliderContrastMobile.addEventListener("input", () => setContrast(sliderContrastMobile.value));
+
+    // Mobile Tune Popover Toggle
+    const btnMobileTune = document.getElementById("btnMobileTune");
+    const mobileTunePopover = document.getElementById("mobileTunePopover");
+    let tunePopoverOpen = false;
+
+    function setTunePopover(open) {
+      tunePopoverOpen = open;
+      if (open) {
+        mobileTunePopover.style.opacity = "1";
+        mobileTunePopover.style.pointerEvents = "auto";
+        mobileTunePopover.style.transform = "translate(-50%, 0)";
+      } else {
+        mobileTunePopover.style.opacity = "0";
+        mobileTunePopover.style.pointerEvents = "none";
+        mobileTunePopover.style.transform = "translate(-50%, 8px)";
+      }
+    }
+
+    btnMobileTune.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setTunePopover(!tunePopoverOpen);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (tunePopoverOpen && !mobileTunePopover.contains(e.target) && e.target !== btnMobileTune) {
+        setTunePopover(false);
+      }
     });
 
     // Tone switcher button (Sepia Rose -> True Color -> Noir B&W)
@@ -1237,6 +1417,7 @@
 
     // Gift Mode toggle (eye icon or press 'H')
     function toggleGiftMode() {
+      setTunePopover(false);
       document.body.classList.toggle("gift-mode");
     }
     document.getElementById("btnGiftMode").addEventListener("click", toggleGiftMode);
@@ -1247,28 +1428,56 @@
 
     /**
      * =========================================================================
-     * 7. RESIZE & BOOTSTRAP
+     * 7. ANTI-JITTER RESIZE & BOOTSTRAP
      * =========================================================================
      */
-    function resizeViewport() {
-      viewW = window.innerWidth;
-      viewH = window.innerHeight;
+    function resizeViewport(force = false) {
+      const nextW = window.innerWidth;
+      const nextH = window.innerHeight;
+
+      // Ignore minor mobile address-bar height jitter (<90px) when width is unchanged
+      if (!force && nextW === lastResizeW && Math.abs(nextH - lastResizeH) < 90) {
+        return;
+      }
+
+      lastResizeW = nextW;
+      lastResizeH = nextH;
+      viewW = nextW;
+      viewH = nextH;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
+
       canvas.width = Math.floor(viewW * dpr);
       canvas.height = Math.floor(viewH * dpr);
       canvas.style.width = viewW + "px";
       canvas.style.height = viewH + "px";
+
       updateTargetScroll();
+      requestRender();
     }
 
     window.addEventListener("resize", () => {
       clearTimeout(window._rTimer);
-      window._rTimer = setTimeout(resizeViewport, 100);
+      window._rTimer = setTimeout(() => resizeViewport(false), 120);
     });
+
+    window.addEventListener("orientationchange", () => {
+      setTimeout(() => resizeViewport(true), 220);
+    });
+
+    function finishBoot() {
+      processPhotoAndComposite();
+      lastFrameTime = performance.now();
+      requestAnimationFrame(render);
+      // Fade out brief loader
+      setTimeout(() => {
+        stageLoader.style.opacity = "0";
+        setTimeout(() => { stageLoader.style.display = "none"; }, 560);
+      }, 180);
+    }
 
     window.onload = function () {
       window.scrollTo(0, 0);
-      resizeViewport();
+      resizeViewport(true);
       buildTextMaskAndGrid();
 
       if (CUSTOM_PHOTO_URL && CUSTOM_PHOTO_URL.trim() !== "") {
@@ -1276,17 +1485,14 @@
         img.crossOrigin = "anonymous";
         img.onload = () => {
           currentSourceImage = img;
-          processPhotoAndComposite();
-          requestAnimationFrame(render);
+          finishBoot();
         };
         img.onerror = () => {
-          processPhotoAndComposite();
-          requestAnimationFrame(render);
+          finishBoot();
         };
         img.src = CUSTOM_PHOTO_URL;
       } else {
-        processPhotoAndComposite();
-        requestAnimationFrame(render);
+        finishBoot();
       }
     };
   </script>
