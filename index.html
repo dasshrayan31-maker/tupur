@@ -2,25 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>One Love, Every Language — Studio Typographic Portrait</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Love, Every Language — Scroll-Driven Typographic Portrait</title>
 
-  <!-- Google Fonts: Cormorant Garamond (editorial serif) & JetBrains Mono (code story) -->
+  <!-- Google Fonts: Cormorant Garamond (poetic captions) & Inter (minimal UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
   <style>
     :root {
-      --bg-noir: #070504;
-      --ivory: #f5e4c8;
-      --gold: #e6c391;
-      --gold-dim: rgba(230, 195, 145, 0.22);
-      --glass-bg: rgba(14, 10, 8, 0.72);
-      --glass-border: rgba(245, 228, 200, 0.14);
+      --bg-noir: #070606;
+      --ivory: #f6ead6;
+      --champagne: #e8c49a;
+      --glass-bg: rgba(14, 11, 10, 0.72);
+      --glass-border: rgba(232, 196, 154, 0.16);
     }
 
     * {
@@ -28,33 +27,47 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    html {
+      scroll-behavior: auto;
+      background-color: var(--bg-noir);
+    }
+
+    body {
       margin: 0;
       padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
       background-color: var(--bg-noir);
       color: var(--ivory);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: none;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Tall scroll track driving the 0% -> 100% reveal */
+    #scrollTrack {
+      position: relative;
+      width: 100%;
+      height: 480vh;
+    }
+
+    /* Sticky full-viewport canvas stage */
+    #stickyStage {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-noir);
     }
 
     #portraitCanvas {
       display: block;
-      width: 100vw;
-      height: 100vh;
-      cursor: none;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
     }
 
     .serif-editorial {
       font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-    }
-
-    .mono-code {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
     /* Cinematic radial vignette */
@@ -62,101 +75,85 @@
       pointer-events: none;
       background: radial-gradient(
         circle at center,
-        rgba(7, 5, 4, 0) 42%,
-        rgba(7, 5, 4, 0.45) 75%,
-        rgba(7, 5, 4, 0.88) 100%
+        rgba(7, 6, 6, 0) 40%,
+        rgba(7, 6, 6, 0.48) 76%,
+        rgba(7, 6, 6, 0.90) 100%
       );
     }
 
-    /* Poetic top caption */
+    /* Poetic whisper caption */
     .poetic-caption {
-      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-      text-shadow: 0 2px 26px rgba(230, 195, 145, 0.42), 0 1px 12px rgba(7, 5, 4, 0.95);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      text-shadow: 0 2px 28px rgba(232, 196, 154, 0.38), 0 1px 14px rgba(7, 6, 6, 0.95);
     }
 
-    /* Sleek glassmorphism */
+    /* Frosted glass surface */
     .glass-surface {
       background: var(--glass-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--glass-border);
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(245, 228, 200, 0.08);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(246, 234, 214, 0.08);
     }
 
     .glass-btn {
       transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
     }
     .glass-btn:hover {
-      background: rgba(230, 195, 145, 0.16);
-      border-color: rgba(245, 228, 200, 0.32);
-      color: #fff8ed;
+      background: rgba(232, 196, 154, 0.16);
+      border-color: rgba(232, 196, 154, 0.34);
+      color: #fff9f0;
     }
     .glass-btn:active {
       transform: scale(0.95);
     }
 
-    /* Language tooltip pill */
+    /* Floating language tooltip pill */
     #langTooltip {
       pointer-events: none;
-      transition: opacity 0.18s ease, transform 0.08s linear;
+      transition: opacity 0.18s ease, transform 0.06s linear;
       will-change: transform, opacity;
     }
 
-    /* Code story card */
-    #codeCard {
-      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    /* Animated scroll prompt at scroll 0% */
+    @keyframes floatDown {
+      0%, 100% { transform: translateY(0); opacity: 0.55; }
+      50% { transform: translateY(6px); opacity: 1; }
     }
-    #codeCard.card-hidden {
-      opacity: 0;
-      transform: translate(-50%, 24px) scale(0.97);
-      pointer-events: none;
+    .scroll-chevron {
+      animation: floatDown 2s ease-in-out infinite;
     }
-
-    /* Blinking code cursor */
-    @keyframes blinkCursor {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
-    .code-cursor {
-      display: inline-block;
-      width: 6px;
-      height: 13px;
-      background-color: var(--gold);
-      vertical-align: middle;
-      margin-left: 2px;
-      animation: blinkCursor 0.95s infinite;
-      box-shadow: 0 0 8px rgba(230, 195, 145, 0.7);
+    #scrollPrompt {
+      transition: opacity 0.55s ease, transform 0.55s ease;
     }
 
-    /* Custom range slider for Tune popover */
+    /* Compact range sliders */
     input[type="range"].studio-slider {
       -webkit-appearance: none;
       appearance: none;
-      width: 100%;
-      height: 4px;
-      background: rgba(245, 228, 200, 0.18);
+      height: 3px;
+      background: rgba(246, 234, 214, 0.2);
       border-radius: 999px;
       outline: none;
     }
     input[type="range"].studio-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 14px;
-      height: 14px;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
-      background: var(--gold);
-      border: 2px solid #070504;
-      box-shadow: 0 0 10px rgba(230, 195, 145, 0.6);
+      background: var(--champagne);
+      border: 2px solid #070606;
+      box-shadow: 0 0 8px rgba(232, 196, 154, 0.65);
       cursor: pointer;
     }
     input[type="range"].studio-slider::-moz-range-thumb {
-      width: 14px;
-      height: 14px;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
-      background: var(--gold);
-      border: 2px solid #070504;
+      background: var(--champagne);
+      border: 2px solid #070606;
       cursor: pointer;
     }
 
@@ -165,7 +162,7 @@
       transition: opacity 0.25s ease;
     }
 
-    /* Gift mode hides chrome */
+    /* Gift mode hides all UI chrome and scroll hints */
     body.gift-mode .ui-chrome {
       opacity: 0 !important;
       pointer-events: none !important;
@@ -175,223 +172,178 @@
       pointer-events: auto;
     }
     body.gift-mode #giftExitHint:hover {
-      opacity: 0.9;
+      opacity: 0.92;
     }
   </style>
 </head>
 <body>
 
-  <!-- Full-Viewport Interactive Canvas -->
-  <canvas id="portraitCanvas"></canvas>
+  <!-- Tall Scroll Container (480vh) -->
+  <div id="scrollTrack">
+    <!-- Sticky Full-Screen Canvas Stage -->
+    <div id="stickyStage">
+      <canvas id="portraitCanvas"></canvas>
 
-  <!-- Subtle Espresso-Noir Vignette -->
-  <div class="vignette-overlay fixed inset-0 z-10"></div>
+      <!-- Subtle Noir Vignette -->
+      <div class="vignette-overlay absolute inset-0 z-10"></div>
 
-  <!-- Poetic Floating Italic Serif Caption (Top Center) -->
-  <header class="fixed top-6 sm:top-9 left-0 right-0 z-20 flex flex-col items-center justify-center pointer-events-none px-4 text-center">
-    <h1 id="poeticCaption" class="serif-editorial poetic-caption italic font-normal text-3xl sm:text-5xl tracking-wide text-[#f5e4c8] opacity-0 translate-y-2">
-      one love
-    </h1>
-  </header>
+      <!-- Poetic Whisper Caption (Top Center) -->
+      <header class="absolute top-7 sm:top-10 left-0 right-0 z-20 flex justify-center pointer-events-none px-4 text-center">
+        <h1 id="poeticCaption" class="serif-editorial poetic-caption italic font-normal text-2xl sm:text-4xl tracking-wide text-[#f6ead6] opacity-0 translate-y-2">
+          One phrase.
+        </h1>
+      </header>
 
-  <!-- Floating Language Reticle Pill (Follows Pointer) -->
-  <div id="langTooltip" class="fixed top-0 left-0 z-30 opacity-0 glass-surface rounded-full px-3.5 py-1.5 flex items-center gap-2 max-w-[260px]">
-    <span class="w-1.5 h-1.5 rounded-full bg-[#e6c391] shadow-[0_0_8px_#e6c391] shrink-0"></span>
-    <span id="langTooltipName" class="serif-editorial italic text-sm sm:text-base text-[#f5e4c8] tracking-wide whitespace-nowrap">English</span>
-    <span class="text-[#f5e4c8]/30 text-xs">·</span>
-    <span id="langTooltipPhrase" class="text-[11px] sm:text-xs text-[#e6c391]/90 truncate">I love you</span>
-  </div>
-
-  <!-- Discreet Top-Right Floating Action Pill -->
-  <div id="actionPill" class="ui-chrome fixed top-4 sm:top-6 right-4 sm:right-6 z-40 glass-surface rounded-full p-1.5 flex items-center gap-1 transition-opacity duration-300">
-    <!-- Upload Photo -->
-    <button id="btnUpload" class="glass-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-[#f5e4c8] border border-transparent cursor-pointer" title="Upload Photo (or drag & drop anywhere)">
-      <svg class="w-3.5 h-3.5 text-[#e6c391]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-      </svg>
-      <span class="hidden sm:inline">Upload</span>
-    </button>
-
-    <!-- Replay -->
-    <button id="btnReplay" class="glass-btn p-1.5 sm:px-2.5 sm:py-1.5 rounded-full text-xs text-[#f5e4c8]/90 border border-transparent cursor-pointer flex items-center gap-1.5" title="Replay Cinematic Reveal">
-      <svg class="w-3.5 h-3.5 text-[#e6c391]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-      </svg>
-      <span class="hidden md:inline">Replay</span>
-    </button>
-
-    <!-- Tune Popover Toggle -->
-    <button id="btnTune" class="glass-btn p-1.5 sm:px-2.5 sm:py-1.5 rounded-full text-xs text-[#f5e4c8]/90 border border-transparent cursor-pointer flex items-center gap-1.5" title="Tune Clarity, Contrast & Tone">
-      <svg class="w-3.5 h-3.5 text-[#e6c391]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
-      </svg>
-      <span class="hidden md:inline">Tune</span>
-    </button>
-
-    <div class="w-px h-4 bg-[#f5e4c8]/15 mx-0.5"></div>
-
-    <!-- Gift Mode (Hide UI) -->
-    <button id="btnGiftMode" class="glass-btn p-1.5 rounded-full text-[#f5e4c8]/80 border border-transparent cursor-pointer" title="Gift Mode — Hide UI (Press H)">
-      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
-      </svg>
-    </button>
-  </div>
-
-  <!-- Compact Tune Popover -->
-  <div id="tunePopover" class="ui-chrome fixed top-16 sm:top-20 right-4 sm:right-6 z-40 w-72 glass-surface rounded-2xl p-4 hidden flex-col gap-3.5 text-xs">
-    <div class="flex items-center justify-between border-b border-[#f5e4c8]/10 pb-2">
-      <span class="serif-editorial italic text-base text-[#f5e4c8]">Studio Fine-Tuning</span>
-      <button id="btnResetTune" class="text-[11px] text-[#e6c391]/80 hover:text-[#f5e4c8] cursor-pointer">Reset</button>
-    </div>
-
-    <!-- Tone Preset -->
-    <div class="flex flex-col gap-1.5">
-      <span class="text-[#f5e4c8]/65 text-[11px] uppercase tracking-wider">Color Grade</span>
-      <div class="grid grid-cols-3 gap-1.5">
-        <button data-tone="sepia-rose" class="tone-btn px-2 py-1.5 rounded-lg border border-[#e6c391]/60 bg-[#e6c391]/20 text-[#f5e4c8] text-[11px] cursor-pointer transition">Sepia Rose</button>
-        <button data-tone="true-color" class="tone-btn px-2 py-1.5 rounded-lg border border-[#f5e4c8]/15 text-[#f5e4c8]/75 text-[11px] cursor-pointer transition">True Color</button>
-        <button data-tone="classic-gold" class="tone-btn px-2 py-1.5 rounded-lg border border-[#f5e4c8]/15 text-[#f5e4c8]/75 text-[11px] cursor-pointer transition">Classic Gold</button>
+      <!-- Minimal Vertical Scroll Progress Indicator (Right Edge) -->
+      <div class="ui-chrome fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-2 pointer-events-none transition-opacity duration-300">
+        <div class="w-[2px] h-24 sm:h-32 rounded-full bg-[#f6ead6]/12 overflow-hidden relative">
+          <div id="scrollProgressBar" class="w-full bg-gradient-to-b from-[#e8c49a]/60 to-[#e8c49a] rounded-full" style="height: 0%;"></div>
+        </div>
       </div>
-    </div>
 
-    <!-- Under-glow / Photo Clarity -->
-    <div class="flex flex-col gap-1">
-      <div class="flex justify-between text-[11px]">
-        <span class="text-[#f5e4c8]/75">Photo Under-Glow</span>
-        <span id="valUnderglow" class="mono-code text-[#e6c391]">14%</span>
+      <!-- Animated Scroll Prompt (Visible at Scroll 0%, Fades Out on Scroll) -->
+      <div id="scrollPrompt" class="ui-chrome absolute bottom-24 sm:bottom-24 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 pointer-events-none">
+        <span class="text-[11px] sm:text-xs uppercase tracking-[0.26em] text-[#e8c49a]/85 font-light">Scroll down to reveal</span>
+        <div class="scroll-chevron flex flex-col items-center">
+          <div class="w-px h-5 bg-gradient-to-b from-transparent to-[#e8c49a]/80"></div>
+          <svg class="w-3.5 h-3.5 text-[#e8c49a] -mt-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </div>
       </div>
-      <input id="sliderUnderglow" type="range" min="0" max="45" value="14" class="studio-slider" />
-    </div>
 
-    <!-- Contrast -->
-    <div class="flex flex-col gap-1">
-      <div class="flex justify-between text-[11px]">
-        <span class="text-[#f5e4c8]/75">Contrast</span>
-        <span id="valContrast" class="mono-code text-[#e6c391]">1.22</span>
+      <!-- Floating Language Spotlight Pill -->
+      <div id="langTooltip" class="fixed top-0 left-0 z-30 opacity-0 glass-surface rounded-full px-3.5 py-1.5 flex items-center gap-2 max-w-[260px]">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#e8c49a] shadow-[0_0_8px_#e8c49a] shrink-0"></span>
+        <span id="langTooltipName" class="serif-editorial italic text-sm sm:text-base text-[#f6ead6] tracking-wide whitespace-nowrap">English</span>
+        <span class="text-[#f6ead6]/30 text-xs">·</span>
+        <span id="langTooltipPhrase" class="text-[11px] sm:text-xs text-[#e8c49a]/90 truncate">I love you</span>
       </div>
-      <input id="sliderContrast" type="range" min="85" max="175" value="122" class="studio-slider" />
-    </div>
 
-    <!-- Sharpening -->
-    <div class="flex flex-col gap-1">
-      <div class="flex justify-between text-[11px]">
-        <span class="text-[#f5e4c8]/75">Edge Sharpening</span>
-        <span id="valSharpen" class="mono-code text-[#e6c391]">65%</span>
-      </div>
-      <input id="sliderSharpen" type="range" min="0" max="100" value="65" class="studio-slider" />
-    </div>
+      <!-- Discreet Floating Bottom Control Pill -->
+      <div id="controlPill" class="ui-chrome fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 glass-surface rounded-full px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-2 sm:gap-3.5 max-w-[95vw] transition-opacity duration-300">
+        <!-- Upload Photo -->
+        <button id="btnUpload" class="glass-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-medium text-[#f6ead6] border border-transparent cursor-pointer shrink-0" title="Upload Photo (or drag & drop anywhere)">
+          <svg class="w-3.5 h-3.5 text-[#e8c49a]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+          </svg>
+          <span class="hidden sm:inline">Upload Photo</span>
+        </button>
 
-    <!-- Code Card Toggle -->
-    <div class="flex items-center justify-between pt-1 border-t border-[#f5e4c8]/10">
-      <span class="text-[#f5e4c8]/80">Live Code Story Card</span>
-      <button id="btnToggleCodeCard" class="px-2.5 py-1 rounded-full bg-[#e6c391]/20 border border-[#e6c391]/50 text-[#f5e4c8] text-[11px] cursor-pointer">Visible</button>
-    </div>
-  </div>
+        <div class="w-px h-4 bg-[#f6ead6]/15 shrink-0"></div>
 
-  <!-- Minimalist Live Code Story Card (Bottom Center, Toggleable) -->
-  <div id="codeCard" class="ui-chrome fixed bottom-5 sm:bottom-7 left-1/2 -translate-x-1/2 z-30 w-[92vw] max-w-[460px] glass-surface rounded-xl overflow-hidden">
-    <!-- Card Header -->
-    <div class="flex items-center justify-between px-3.5 py-2 border-b border-[#f5e4c8]/10 bg-[#0b0806]/50">
-      <div class="flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-[#e6c391]/70"></span>
-        <span class="mono-code text-[11px] text-[#f5e4c8]/75 tracking-tight">for-you.ts</span>
-      </div>
-      <div class="flex items-center gap-3">
-        <span class="mono-code text-[11px] text-[#e6c391]/90">
-          <span id="liveWordCount">341</span> <span class="text-[#f5e4c8]/50">"I love you"s</span>
-        </span>
-        <button id="btnCloseCodeCard" class="text-[#f5e4c8]/45 hover:text-[#f5e4c8] transition cursor-pointer p-0.5" title="Hide code card">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        <!-- Clarity Slider -->
+        <label class="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-[#f6ead6]/75 shrink-0" title="Photo Clarity Blend">
+          <span>Clarity</span>
+          <input id="sliderClarity" type="range" min="0" max="45" value="18" class="studio-slider w-12 sm:w-16" />
+        </label>
+
+        <!-- Contrast Slider -->
+        <label class="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-[#f6ead6]/75 shrink-0" title="Portrait Contrast">
+          <span>Contrast</span>
+          <input id="sliderContrast" type="range" min="90" max="175" value="125" class="studio-slider w-12 sm:w-16" />
+        </label>
+
+        <div class="w-px h-4 bg-[#f6ead6]/15 shrink-0 hidden sm:block"></div>
+
+        <!-- Tone Switcher -->
+        <button id="btnTone" class="glass-btn px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] text-[#e8c49a] border border-[#e8c49a]/25 cursor-pointer shrink-0 whitespace-nowrap" title="Switch Film Color Tone">
+          Sepia Rose
+        </button>
+
+        <!-- Gift Mode Toggle (Eye Icon / Press H) -->
+        <button id="btnGiftMode" class="glass-btn p-1.5 rounded-full text-[#f6ead6]/80 border border-transparent cursor-pointer shrink-0" title="Gift Mode — Hide UI (Press H)">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
           </svg>
         </button>
       </div>
-    </div>
-    <!-- Code Lines Body -->
-    <div id="codeLinesContainer" class="mono-code text-[11px] sm:text-xs leading-relaxed px-3.5 py-2.5 text-[#f5e4c8]/90 min-h-[108px]">
-      <!-- Dynamically typed lines -->
+
+      <!-- Subtle Gift Mode Exit Button -->
+      <button id="giftExitHint" class="fixed bottom-4 right-4 z-50 opacity-0 pointer-events-none glass-surface rounded-full px-3 py-1.5 text-[11px] text-[#f6ead6] cursor-pointer transition-opacity duration-300" title="Exit Gift Mode (H)">
+        Exit Gift Mode
+      </button>
     </div>
   </div>
-
-  <!-- Subtle Gift Mode Restore Button (only visible in Gift Mode) -->
-  <button id="giftExitHint" class="fixed bottom-4 right-4 z-50 opacity-0 pointer-events-none glass-surface rounded-full px-3 py-1.5 text-[11px] text-[#f5e4c8] cursor-pointer transition-opacity duration-300" title="Exit Gift Mode (H)">
-    Exit Gift Mode
-  </button>
 
   <!-- Hidden File Input -->
   <input type="file" id="photoUploadInput" accept="image/*" class="hidden" />
 
   <!-- Drag & Drop Overlay -->
-  <div id="dropOverlay" class="fixed inset-0 z-50 bg-[#070504]/85 backdrop-blur-md flex items-center justify-center opacity-0 pointer-events-none">
-    <div class="glass-surface rounded-3xl px-10 py-8 text-center border-dashed border-2 border-[#e6c391]/60">
-      <p class="serif-editorial italic text-3xl text-[#f5e4c8] mb-1">Drop your photo here</p>
-      <p class="text-xs text-[#e6c391]/80">It will transform into 14,000+ "I love you"s</p>
+  <div id="dropOverlay" class="fixed inset-0 z-50 bg-[#070606]/85 backdrop-blur-md flex items-center justify-center opacity-0 pointer-events-none">
+    <div class="glass-surface rounded-3xl px-10 py-8 text-center border-dashed border-2 border-[#e8c49a]/60">
+      <p class="serif-editorial italic text-3xl text-[#f6ead6] mb-1">Drop your photo here</p>
+      <p class="text-xs text-[#e8c49a]/80">Scroll to reveal it in 60 languages</p>
     </div>
   </div>
 
   <!-- Non-blocking Toast Message -->
-  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 glass-surface rounded-full px-4 py-1.5 text-xs text-[#f5e4c8] opacity-0 pointer-events-none transition-opacity duration-300">
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 glass-surface rounded-full px-4 py-1.5 text-xs text-[#f6ead6] opacity-0 pointer-events-none transition-opacity duration-300">
     Portrait updated
   </div>
 
   <script>
-    const CUSTOM_PHOTO_URL = ""; // Put your photo filename here (e.g. "my-photo.jpg") when hosting
+    // =========================================================================
+    // PERSONAL PHOTO SETTING:
+    // Put your photo filename here (e.g. "my-photo.jpg") when hosting online.
+    // Leave empty ("") to use the built-in artistic studio placeholder portrait.
+    // =========================================================================
+    const CUSTOM_PHOTO_URL = "my-photo.jpg";
 
     /**
      * =========================================================================
-     * 60 REAL LANGUAGES — "I LOVE YOU"
+     * 60 WORLD LANGUAGES — "I LOVE YOU"
      * =========================================================================
      */
     const LANGUAGES = [
       { lang: "English", text: "I love you" },
       { lang: "Hindi", text: "मुझे तुमसे प्यार है" },
-      { lang: "Spanish", text: "Te amo" },
+      { lang: "Bengali", text: "আমি তোমায় ভালোবাসি" },
+      { lang: "Tamil", text: "நான் உன்னை காதலிக்கிறேன்" },
+      { lang: "Telugu", text: "నేను నిన్ను ప్రేమిస్తున్నాను" },
+      { lang: "Urdu", text: "میں تم سے پیار کرتا ہوں" },
       { lang: "French", text: "Je t'aime" },
+      { lang: "Spanish", text: "Te amo" },
       { lang: "Italian", text: "Ti amo" },
-      { lang: "Turkish", text: "Seni seviyorum" },
-      { lang: "Dutch", text: "Ik hou van jou" },
-      { lang: "Polish", text: "Kocham cię" },
-      { lang: "Chinese", text: "我爱你" },
+      { lang: "German", text: "Ich liebe dich" },
       { lang: "Japanese", text: "愛してる" },
       { lang: "Korean", text: "사랑해" },
-      { lang: "Indonesian", text: "Aku cinta kamu" },
-      { lang: "Portuguese", text: "Eu te amo" },
-      { lang: "German", text: "Ich liebe dich" },
-      { lang: "Russian", text: "Я тебя люблю" },
+      { lang: "Mandarin", text: "我爱你" },
       { lang: "Arabic", text: "أحبك" },
+      { lang: "Russian", text: "Я тебя люблю" },
+      { lang: "Portuguese", text: "Eu te amo" },
+      { lang: "Turkish", text: "Seni seviyorum" },
+      { lang: "Greek", text: "Σ' αγαπώ" },
+      { lang: "Dutch", text: "Ik hou van jou" },
+      { lang: "Swedish", text: "Jag älskar dig" },
+      { lang: "Polish", text: "Kocham cię" },
+      { lang: "Vietnamese", text: "Anh yêu em" },
+      { lang: "Thai", text: "ฉันรักคุณ" },
+      { lang: "Indonesian", text: "Aku cinta kamu" },
+      { lang: "Swahili", text: "Nakupenda" },
+      { lang: "Hawaiian", text: "Aloha au iā ʻoe" },
+      { lang: "Irish", text: "Gráim thú" },
+      { lang: "Welsh", text: "Rwy'n dy garu di" },
       { lang: "Icelandic", text: "Ég elska þig" },
       { lang: "Filipino", text: "Mahal kita" },
       { lang: "Lithuanian", text: "Aš tave myliu" },
       { lang: "Czech", text: "Miluji tě" },
       { lang: "Finnish", text: "Rakastan sinua" },
       { lang: "Danish", text: "Jeg elsker dig" },
-      { lang: "Swedish", text: "Jag älskar dig" },
       { lang: "Norwegian", text: "Jeg elsker deg" },
-      { lang: "Greek", text: "Σ' αγαπώ" },
       { lang: "Hebrew", text: "אני אוהב אותך" },
-      { lang: "Thai", text: "ฉันรักคุณ" },
-      { lang: "Vietnamese", text: "Anh yêu em" },
-      { lang: "Bengali", text: "আমি তোমায় ভালোবাসি" },
       { lang: "Marathi", text: "मी तुझ्यावर प्रेम करतो" },
-      { lang: "Tamil", text: "நான் உன்னை காதலிக்கிறேன்" },
-      { lang: "Telugu", text: "నేను నిన్ను ప్రేమిస్తున్నాను" },
       { lang: "Punjabi", text: "ਮੈਂ ਤੁਹਾਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ" },
       { lang: "Gujarati", text: "હું તને પ્રેમ કરું છું" },
       { lang: "Kannada", text: "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ" },
       { lang: "Malayalam", text: "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു" },
-      { lang: "Urdu", text: "میں تم سے پیار کرتا ہوں" },
       { lang: "Persian", text: "دوستت دارم" },
       { lang: "Armenian", text: "Ես քեզ սիրում եմ" },
       { lang: "Georgian", text: "მიყვარხარ" },
       { lang: "Ukrainian", text: "Я тебе кохаю" },
       { lang: "Hungarian", text: "Szeretlek" },
       { lang: "Romanian", text: "Te iubesc" },
-      { lang: "Swahili", text: "Nakupenda" },
-      { lang: "Hawaiian", text: "Aloha au iā ʻoe" },
       { lang: "Malay", text: "Saya cinta padamu" },
-      { lang: "Irish", text: "Gráim thú" },
-      { lang: "Welsh", text: "Rwy'n dy garu di" },
       { lang: "Scottish Gaelic", text: "Tha gaol agam ort" },
       { lang: "Catalan", text: "T'estimo" },
       { lang: "Croatian", text: "Volim te" },
@@ -408,30 +360,34 @@
 
     /**
      * =========================================================================
-     * DOM REFERENCES & STUDIO CONFIGURATION
+     * DOM REFERENCES & ENGINE CONFIGURATION
      * =========================================================================
      */
     const canvas = document.getElementById("portraitCanvas");
     const ctx = canvas.getContext("2d", { alpha: false });
 
     const captionEl = document.getElementById("poeticCaption");
+    const scrollPromptEl = document.getElementById("scrollPrompt");
+    const scrollProgressBar = document.getElementById("scrollProgressBar");
     const tooltipEl = document.getElementById("langTooltip");
     const tooltipNameEl = document.getElementById("langTooltipName");
     const tooltipPhraseEl = document.getElementById("langTooltipPhrase");
-    const codeCardEl = document.getElementById("codeCard");
-    const codeLinesEl = document.getElementById("codeLinesContainer");
-    const liveWordCountEl = document.getElementById("liveWordCount");
-    const tunePopoverEl = document.getElementById("tunePopover");
     const uploadInput = document.getElementById("photoUploadInput");
     const dropOverlay = document.getElementById("dropOverlay");
     const toastBox = document.getElementById("toastBox");
 
-    // High-resolution offscreen engine size (3600px desktop, 2400px mobile)
+    // 3600x3600 per-pixel compositing on desktop, 2400x2400 on mobile for smooth memory usage
     const ENGINE_SIZE = window.innerWidth >= 768 ? 3600 : 2400;
 
-    // Offscreen Canvases for per-pixel compositing
+    // Offscreen canvases
     const textMaskCanvas = document.createElement("canvas");
     const textMaskCtx = textMaskCanvas.getContext("2d");
+
+    const heroOnlyCanvas = document.createElement("canvas");
+    const heroOnlyCtx = heroOnlyCanvas.getContext("2d");
+
+    const uniformTextCanvas = document.createElement("canvas");
+    const uniformTextCtx = uniformTextCanvas.getContext("2d");
 
     const photoProcCanvas = document.createElement("canvas");
     const photoProcCtx = photoProcCanvas.getContext("2d", { willReadFrequently: true });
@@ -439,22 +395,24 @@
     const compositeCanvas = document.createElement("canvas");
     const compositeCtx = compositeCanvas.getContext("2d");
 
-    // Uniform warm text layer (used during early zoom-out before photo emerges)
-    const uniformTextCanvas = document.createElement("canvas");
-    const uniformTextCtx = uniformTextCanvas.getContext("2d");
+    // Studio tuning state
+    const TONES = [
+      { id: "sepia-rose", label: "Sepia Rose" },
+      { id: "true-color", label: "True Color" },
+      { id: "noir-bw",    label: "Noir B&W" }
+    ];
+    let toneIndex = 0;
 
-    // Tuning parameters
     const tune = {
-      tone: "sepia-rose", // 'sepia-rose' | 'true-color' | 'classic-gold'
-      underglow: 0.14,    // 0..0.45 subtle photo under-glow
-      contrast: 1.22,     // 0.85..1.75 S-curve contrast
-      sharpen: 0.65       // 0..1.0 unsharp mask strength
+      tone: "sepia-rose",
+      clarity: 0.18,   // 0..0.45 photo clarity blend
+      contrast: 1.25,  // 0.90..1.75 S-curve contrast
+      sharpen: 0.68    // 3x3 unsharp-mask edge sharpening
     };
 
-    // Spatial lookup grid for exact language hit-testing
+    // Spatial lookup grid for language hover tooltips
     let rowData = [];
     let rowHeightPx = 22;
-    let totalPhraseCount = 14442;
     let currentSourceImage = null;
 
     // Viewport state
@@ -462,52 +420,18 @@
     let viewH = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // Camera & Cinematic Intro State
-    const INTRO_DURATION = 8500;
-    let introActive = true;
-    let introStartTime = null;
-    let revealProgress = 0; // 0 = uniform text, 1 = full portrait
+    // Scroll-driven reveal state (0.0 at top -> 1.0 at bottom)
+    let targetScroll = 0;
+    let smoothScroll = 0;
+    let currentCaption = "";
 
-    const camera = {
-      zoom: 16,
-      targetZoom: 16,
-      x: 0, // pan offset in portrait-normalized units
-      y: 0,
-      targetX: 0,
-      targetY: 0
-    };
-
-    // Pointer / Spotlight / Drag State
+    // Pointer / Spotlight state
     const pointer = {
       active: false,
       x: -1000,
       y: -1000,
-      isDragging: false,
-      dragStartX: 0,
-      dragStartY: 0,
-      camStartX: 0,
-      camStartY: 0,
-      lastTapTime: 0,
       hoveredItem: null
     };
-
-    let pinchStartDist = 0;
-    let pinchStartZoom = 1;
-    let currentCaption = "";
-    let codeCardVisible = true;
-
-    /**
-     * =========================================================================
-     * LIVE CODE STORY TIMELINE
-     * =========================================================================
-     */
-    const CODE_STEPS = [
-      { start: 200,  end: 1300, text: "type('I love you')" },
-      { start: 1500, end: 2900, text: "const words = inEveryLanguage(60)" },
-      { start: 3100, end: 4700, text: "camera.pullOut({ slowly: true })" },
-      { start: 5000, end: 6400, text: "words.turnInto(yourPhoto)" },
-      { start: 6700, end: 8100, text: "touch(eyes, smile, light).glow()" }
-    ];
 
     /**
      * =========================================================================
@@ -516,14 +440,6 @@
      */
     function clamp(v, min, max) {
       return Math.max(min, Math.min(max, v));
-    }
-
-    function easeInOutExpo(t) {
-      if (t <= 0) return 0;
-      if (t >= 1) return 1;
-      return t < 0.5
-        ? Math.pow(2, 20 * t - 10) / 2
-        : (2 - Math.pow(2, -20 * t + 10)) / 2;
     }
 
     function easeOutCubic(t) {
@@ -539,34 +455,59 @@
       }, 2200);
     }
 
-    function setCaption(text) {
-      if (currentCaption === text) return;
-      currentCaption = text;
-      captionEl.style.opacity = "0";
-      captionEl.style.transform = "translateY(8px)";
-      setTimeout(() => {
-        captionEl.textContent = text;
+    function updateMilestoneCaption(p) {
+      let next = "";
+      if (p <= 0.22) {
+        next = "One phrase.";
+      } else if (p >= 0.28 && p <= 0.56) {
+        next = "Sixty languages.";
+      } else if (p >= 0.62 && p <= 0.85) {
+        next = "Thousands of words.";
+      } else if (p >= 0.89) {
+        next = "One love, every language.";
+      }
+
+      if (next === "") {
+        captionEl.style.opacity = "0";
+        captionEl.style.transform = "translateY(6px)";
+        return;
+      }
+
+      if (currentCaption !== next) {
+        currentCaption = next;
+        captionEl.style.opacity = "0";
+        captionEl.style.transform = "translateY(8px)";
+        clearTimeout(updateMilestoneCaption._t);
+        updateMilestoneCaption._t = setTimeout(() => {
+          captionEl.textContent = next;
+          captionEl.style.opacity = "1";
+          captionEl.style.transform = "translateY(0px)";
+        }, 180);
+      } else {
         captionEl.style.opacity = "1";
         captionEl.style.transform = "translateY(0px)";
-      }, 280);
+      }
     }
 
     /**
      * =========================================================================
-     * 1. BUILD ULTRA-DENSE 60-LANGUAGE TEXT MASK & SPATIAL LOOKUP GRID
+     * 1. BUILD ULTRA-DENSE 60-LANGUAGE TEXT MASK & HERO CENTER PHRASE
      * =========================================================================
      */
     function buildTextMaskAndGrid() {
       const S = ENGINE_SIZE;
       textMaskCanvas.width = S;
       textMaskCanvas.height = S;
+      heroOnlyCanvas.width = S;
+      heroOnlyCanvas.height = S;
       uniformTextCanvas.width = S;
       uniformTextCanvas.height = S;
 
       textMaskCtx.clearRect(0, 0, S, S);
+      heroOnlyCtx.clearRect(0, 0, S, S);
       uniformTextCtx.clearRect(0, 0, S, S);
 
-      // ~23px font on 3600px canvas (~15.5px on 2400px canvas) -> ~14,000+ dense phrases
+      // ~23px on 3600px canvas -> 14,000+ dense phrases
       const fontSize = Math.round(S * 0.0065);
       rowHeightPx = Math.round(fontSize * 0.96);
       const numRows = Math.ceil(S / rowHeightPx);
@@ -582,7 +523,7 @@
 
       const gap = Math.max(4, Math.round(fontSize * 0.28));
 
-      // Deterministic PRNG for balanced, zero-gap editorial distribution
+      // Deterministic PRNG for even visual texture
       let seed = 2026;
       const rand = () => {
         seed = (seed * 1664525 + 1013904223) % 4294967296;
@@ -590,117 +531,107 @@
       };
 
       rowData = [];
-      let count = 0;
 
       for (let r = 0; r < numRows; r++) {
         const y = r * rowHeightPx + rowHeightPx * 0.5;
         const items = [];
         let x = -Math.floor(rand() * fontSize * 3.5);
 
-        // Exact center row: place a crisp, glowing hero "I love you" at dead center
         if (r === centerRow) {
           const heroText = "I love you";
-          const heroFont = `italic 600 ${Math.round(fontSize * 1.18)}px "Cormorant Garamond", Georgia, serif`;
+          const heroFont = `italic 600 ${Math.round(fontSize * 1.24)}px "Cormorant Garamond", Georgia, serif`;
           textMaskCtx.font = heroFont;
           const heroW = textMaskCtx.measureText(heroText).width;
           const heroX = (S - heroW) / 2;
 
-          // Fill left of hero
+          // Left of hero
           textMaskCtx.font = fontStack;
-          let lx = heroX - gap * 1.5;
+          let lx = heroX - gap * 1.6;
           const leftItems = [];
           while (lx > -160) {
             const item = LANGUAGES[Math.floor(rand() * LANGUAGES.length)];
             const w = textMaskCtx.measureText(item.text).width;
             lx -= w;
             textMaskCtx.fillText(item.text, lx, y);
-            uniformTextCtx.fillStyle = "rgba(235, 205, 165, 0.34)";
+            uniformTextCtx.fillStyle = "rgba(232, 196, 154, 0.34)";
             uniformTextCtx.fillText(item.text, lx, y);
             leftItems.push({ x: lx, w, lang: item.lang, text: item.text });
             lx -= gap;
-            count++;
           }
           leftItems.reverse();
           items.push(...leftItems);
 
-          // Draw hero center "I love you"
+          // Hero center "I love you" on mask + dedicated glowing hero layer
           textMaskCtx.font = heroFont;
           textMaskCtx.fillText(heroText, heroX, y);
-          uniformTextCtx.font = heroFont;
-          uniformTextCtx.shadowColor = "rgba(230, 195, 145, 0.95)";
-          uniformTextCtx.shadowBlur = fontSize * 0.9;
-          uniformTextCtx.fillStyle = "#fff5e4";
-          uniformTextCtx.fillText(heroText, heroX, y);
-          uniformTextCtx.shadowBlur = 0;
-          uniformTextCtx.font = fontStack;
+
+          heroOnlyCtx.font = heroFont;
+          heroOnlyCtx.textBaseline = "middle";
+          heroOnlyCtx.shadowColor = "rgba(232, 196, 154, 0.95)";
+          heroOnlyCtx.shadowBlur = fontSize * 1.1;
+          heroOnlyCtx.fillStyle = "#fff6e8";
+          heroOnlyCtx.fillText(heroText, heroX, y);
+          heroOnlyCtx.shadowBlur = 0;
 
           items.push({ x: heroX, w: heroW, lang: "English", text: heroText, isHero: true });
-          count++;
 
-          // Fill right of hero
+          // Right of hero
           textMaskCtx.font = fontStack;
-          let rx = heroX + heroW + gap * 1.5;
+          let rx = heroX + heroW + gap * 1.6;
           while (rx < S + 160) {
             const item = LANGUAGES[Math.floor(rand() * LANGUAGES.length)];
             const w = textMaskCtx.measureText(item.text).width;
             textMaskCtx.fillText(item.text, rx, y);
-            uniformTextCtx.fillStyle = "rgba(235, 205, 165, 0.34)";
+            uniformTextCtx.fillStyle = "rgba(232, 196, 154, 0.34)";
             uniformTextCtx.fillText(item.text, rx, y);
             items.push({ x: rx, w, lang: item.lang, text: item.text });
             rx += w + gap;
-            count++;
           }
 
           rowData.push(items);
           continue;
         }
 
-        // Standard tightly packed row
         while (x < S + 120) {
           const item = LANGUAGES[Math.floor(rand() * LANGUAGES.length)];
           const w = textMaskCtx.measureText(item.text).width;
           textMaskCtx.fillText(item.text, x, y);
 
-          // Subtle alpha variation on uniform layer for depth during zoom-out
-          const uAlpha = (0.24 + rand() * 0.24).toFixed(2);
-          uniformTextCtx.fillStyle = `rgba(235, 205, 165, ${uAlpha})`;
+          const uAlpha = (0.22 + rand() * 0.24).toFixed(2);
+          uniformTextCtx.fillStyle = `rgba(232, 196, 154, ${uAlpha})`;
           uniformTextCtx.fillText(item.text, x, y);
 
           items.push({ x, w, lang: item.lang, text: item.text });
           x += w + gap;
-          count++;
         }
 
         rowData.push(items);
       }
-
-      totalPhraseCount = count;
     }
 
     /**
      * =========================================================================
-     * 2. BUILT-IN HIGH-ART STUDIO PLACEHOLDER PORTRAIT (100% OFFLINE)
+     * 2. BUILT-IN HIGH-CONTRAST STUDIO PLACEHOLDER PORTRAIT (OFFLINE)
      * =========================================================================
      */
     function drawHighArtPlaceholder(targetCtx, S) {
       targetCtx.clearRect(0, 0, S, S);
 
-      // Deep espresso-noir studio backdrop
       const bg = targetCtx.createRadialGradient(S * 0.52, S * 0.44, S * 0.04, S * 0.5, S * 0.5, S * 0.65);
       bg.addColorStop(0, "#2b1c14");
-      bg.addColorStop(0.5, "#120b08");
-      bg.addColorStop(1, "#050302");
+      bg.addColorStop(0.5, "#120b09");
+      bg.addColorStop(1, "#050404");
       targetCtx.fillStyle = bg;
       targetCtx.fillRect(0, 0, S, S);
 
       const cx = S * 0.5;
       const cy = S * 0.49;
-      const u = S * 0.36; // portrait unit
+      const u = S * 0.36;
 
       targetCtx.save();
       targetCtx.translate(cx, cy);
 
-      // Soft golden rim-light halo
+      // Soft studio rim light
       const rim = targetCtx.createRadialGradient(u * 0.12, -u * 0.14, u * 0.25, 0, 0, u * 1.25);
       rim.addColorStop(0, "rgba(252, 222, 184, 0.32)");
       rim.addColorStop(0.55, "rgba(185, 122, 78, 0.10)");
@@ -710,8 +641,8 @@
       targetCtx.arc(0, 0, u * 1.25, 0, Math.PI * 2);
       targetCtx.fill();
 
-      // Flowing dark hair silhouette
-      targetCtx.fillStyle = "#110a07";
+      // Flowing hair silhouette
+      targetCtx.fillStyle = "#110a08";
       targetCtx.beginPath();
       targetCtx.moveTo(-u * 0.85, u * 1.3);
       targetCtx.bezierCurveTo(-u * 1.02, u * 0.3, -u * 0.92, -u * 0.82, -u * 0.12, -u * 0.96);
@@ -721,7 +652,7 @@
       targetCtx.closePath();
       targetCtx.fill();
 
-      // Neck & Shoulders (Chiaroscuro)
+      // Neck & shoulders
       const neckGrad = targetCtx.createLinearGradient(-u * 0.18, u * 0.48, u * 0.42, u * 1.15);
       neckGrad.addColorStop(0, "#d4a682");
       neckGrad.addColorStop(0.45, "#875c40");
@@ -735,7 +666,7 @@
       targetCtx.closePath();
       targetCtx.fill();
 
-      // Face base (sculpted studio lighting from upper right)
+      // Face with directional studio key light
       const faceGrad = targetCtx.createRadialGradient(u * 0.14, -u * 0.14, u * 0.04, 0, u * 0.04, u * 0.72);
       faceGrad.addColorStop(0, "#fff0dc");
       faceGrad.addColorStop(0.38, "#e6be98");
@@ -751,7 +682,7 @@
       targetCtx.closePath();
       targetCtx.fill();
 
-      // Cheekbone & Forehead Key Light
+      // Cheekbone highlight
       const key = targetCtx.createRadialGradient(u * 0.16, -u * 0.24, u * 0.02, u * 0.12, -u * 0.18, u * 0.38);
       key.addColorStop(0, "rgba(255, 250, 240, 0.92)");
       key.addColorStop(0.45, "rgba(252, 228, 200, 0.38)");
@@ -761,7 +692,7 @@
       targetCtx.arc(u * 0.12, -u * 0.18, u * 0.38, 0, Math.PI * 2);
       targetCtx.fill();
 
-      // Subtle Rose Blush
+      // Subtle rose blush
       const drawBlush = (bx, by, br) => {
         const b = targetCtx.createRadialGradient(bx, by, 0, bx, by, br);
         b.addColorStop(0, "rgba(224, 112, 108, 0.42)");
@@ -799,7 +730,7 @@
       targetCtx.quadraticCurveTo(u * 0.22, -u * 0.28, u * 0.37, -u * 0.19);
       targetCtx.stroke();
 
-      // Expressive Eyes with bright catchlights
+      // Eyes with bright catchlights
       const drawEye = (ex, ey) => {
         targetCtx.save();
         targetCtx.translate(ex, ey);
@@ -825,7 +756,6 @@
         targetCtx.arc(0, -u * 0.004, u * 0.046, 0, Math.PI * 2);
         targetCtx.fill();
 
-        // Catchlight
         targetCtx.fillStyle = "#ffffff";
         targetCtx.beginPath();
         targetCtx.arc(u * 0.016, -u * 0.018, u * 0.016, 0, Math.PI * 2);
@@ -843,7 +773,7 @@
       drawEye(-u * 0.21, -u * 0.065);
       drawEye(u * 0.22, -u * 0.07);
 
-      // Soft Rose Smile
+      // Soft rose smile
       const lipGrad = targetCtx.createLinearGradient(0, u * 0.27, 0, u * 0.44);
       lipGrad.addColorStop(0, "#cf5a5c");
       lipGrad.addColorStop(0.5, "#e67c76");
@@ -857,13 +787,12 @@
       targetCtx.closePath();
       targetCtx.fill();
 
-      // Lip highlight
       targetCtx.fillStyle = "rgba(255, 238, 232, 0.65)";
       targetCtx.beginPath();
       targetCtx.ellipse(u * 0.02, u * 0.365, u * 0.065, u * 0.017, 0, 0, Math.PI * 2);
       targetCtx.fill();
 
-      // Hair strands framing face
+      // Framing hair strands
       targetCtx.fillStyle = "#120a07";
       targetCtx.beginPath();
       targetCtx.moveTo(-u * 0.58, -u * 0.36);
@@ -872,13 +801,13 @@
       targetCtx.quadraticCurveTo(-u * 0.67, -u * 0.06, -u * 0.58, -u * 0.36);
       targetCtx.fill();
 
-      // Luminous Pearl Earring
+      // Luminous pearl earring
       const px = -u * 0.51;
       const py = u * 0.31;
       const pGlow = targetCtx.createRadialGradient(px, py, u * 0.01, px, py, u * 0.12);
       pGlow.addColorStop(0, "rgba(255, 252, 245, 1)");
-      pGlow.addColorStop(0.35, "rgba(245, 228, 200, 0.75)");
-      pGlow.addColorStop(1, "rgba(230, 195, 145, 0)");
+      pGlow.addColorStop(0.35, "rgba(246, 234, 214, 0.75)");
+      pGlow.addColorStop(1, "rgba(232, 196, 154, 0)");
       targetCtx.fillStyle = pGlow;
       targetCtx.beginPath();
       targetCtx.arc(px, py, u * 0.12, 0, Math.PI * 2);
@@ -894,12 +823,11 @@
 
     /**
      * =========================================================================
-     * 3. IMAGE PREPROCESSING PIPELINE (AUTO-LEVELS, S-CURVE, UNSHARP MASK, GRADE)
+     * 3. IMAGE PROCESSING & 3600x3600 PER-PIXEL COMPOSITING PIPELINE
      * =========================================================================
      */
     function processPhotoAndComposite() {
       const S = ENGINE_SIZE;
-      // Process pixel filters at 900x900 (fast ~25ms) then draw smoothly onto SxS for crisp per-pixel masking
       const P = 900;
       const workCanvas = document.createElement("canvas");
       workCanvas.width = P;
@@ -907,12 +835,11 @@
       const wCtx = workCanvas.getContext("2d", { willReadFrequently: true });
 
       if (currentSourceImage) {
-        // Center-crop square
         const img = currentSourceImage;
         const side = Math.min(img.width, img.height);
         const sx = (img.width - side) / 2;
         const sy = (img.height - side) / 2;
-        wCtx.fillStyle = "#070504";
+        wCtx.fillStyle = "#070606";
         wCtx.fillRect(0, 0, P, P);
         wCtx.drawImage(img, sx, sy, side, side, 0, 0, P, P);
       } else {
@@ -924,7 +851,7 @@
         const data = imgData.data;
         const len = data.length;
 
-        // A. Auto-levels histogram (2nd to 98th percentile luminance)
+        // A. Auto-levels histogram stretch (2nd to 98th percentile)
         const hist = new Uint32Array(256);
         for (let i = 0; i < len; i += 4) {
           const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) | 0;
@@ -943,11 +870,8 @@
         }
         const range = Math.max(24, high - low);
 
-        // B. Optional 3x3 Unsharp Mask Sharpening Kernel
-        let srcCopy = null;
-        if (tune.sharpen > 0.01) {
-          srcCopy = new Uint8ClampedArray(data);
-        }
+        // B. 3x3 Unsharp-mask edge sharpening
+        const srcCopy = new Uint8ClampedArray(data);
         const sharpAmt = tune.sharpen * 1.15;
         const contrast = tune.contrast;
 
@@ -958,8 +882,7 @@
             let g = data[idx + 1];
             let b = data[idx + 2];
 
-            // 3x3 Unsharp mask on interior pixels
-            if (srcCopy && x > 0 && x < P - 1 && y > 0 && y < P - 1) {
+            if (x > 0 && x < P - 1 && y > 0 && y < P - 1) {
               const up = idx - P * 4;
               const dn = idx + P * 4;
               const lf = idx - 4;
@@ -972,17 +895,13 @@
               b = clamp(b + (b - blurB) * sharpAmt, 0, 255);
             }
 
-            // Normalize via auto-levels
             r = clamp((r - low) / range, 0, 1);
             g = clamp((g - low) / range, 0, 1);
             b = clamp((b - low) / range, 0, 1);
 
-            // Gentle highlight lift (gamma 0.88) + S-curve contrast
             const applyCurve = (v) => {
               let lifted = Math.pow(v, 0.88);
-              let centered = (lifted - 0.5) * contrast + 0.5;
-              // Soft S-curve
-              centered = clamp(centered, 0, 1);
+              let centered = clamp((lifted - 0.5) * contrast + 0.5, 0, 1);
               return centered * centered * (3 - 2 * centered) * 0.35 + centered * 0.65;
             };
 
@@ -992,31 +911,29 @@
 
             const lum = 0.299 * r + 0.587 * g + 0.114 * b;
 
-            // Color Grading Modes
             let outR, outG, outB;
             if (tune.tone === "sepia-rose") {
-              // Warm golden-sepia base + 35% preserved natural color (keeps rosy lips & skin alive)
               const sepR = clamp(lum * 1.12, 0, 1);
-              const sepG = clamp(lum * 0.94, 0, 1);
-              const sepB = clamp(lum * 0.74, 0, 1);
-              outR = sepR * 0.65 + r * 0.35;
-              outG = sepG * 0.65 + g * 0.35;
-              outB = sepB * 0.65 + b * 0.35;
-            } else if (tune.tone === "classic-gold") {
-              outR = clamp(lum * 1.14, 0, 1);
-              outG = clamp(lum * 0.92, 0, 1);
-              outB = clamp(lum * 0.64, 0, 1);
+              const sepG = clamp(lum * 0.93, 0, 1);
+              const sepB = clamp(lum * 0.75, 0, 1);
+              outR = sepR * 0.64 + r * 0.36;
+              outG = sepG * 0.64 + g * 0.36;
+              outB = sepB * 0.64 + b * 0.36;
+            } else if (tune.tone === "noir-bw") {
+              outR = lum;
+              outG = lum;
+              outB = lum;
             } else {
-              // True Color (with tiny warm film lift)
+              // True Color
               outR = clamp(r * 1.03, 0, 1);
               outG = clamp(g * 1.01, 0, 1);
-              outB = clamp(b * 0.98, 0, 1);
+              outB = clamp(b * 0.99, 0, 1);
             }
 
-            // Ensure dark areas retain a faint warm typographic presence
-            outR = clamp(outR * 0.94 + 0.045, 0, 1);
+            // Subtle warm floor so dark strokes remain legible
+            outR = clamp(outR * 0.94 + 0.042, 0, 1);
             outG = clamp(outG * 0.94 + 0.032, 0, 1);
-            outB = clamp(outB * 0.94 + 0.022, 0, 1);
+            outB = clamp(outB * 0.94 + 0.025, 0, 1);
 
             data[idx]     = (outR * 255) | 0;
             data[idx + 1] = (outG * 255) | 0;
@@ -1026,25 +943,24 @@
 
         wCtx.putImageData(imgData, 0, 0);
 
-        // Soft feathered radial vignette into #070504 so square edges melt seamlessly
+        // Feathered vignette so portrait edges blend seamlessly into #070606
         const vig = wCtx.createRadialGradient(P * 0.5, P * 0.5, P * 0.34, P * 0.5, P * 0.5, P * 0.52);
-        vig.addColorStop(0, "rgba(7, 5, 4, 0)");
-        vig.addColorStop(0.75, "rgba(7, 5, 4, 0.35)");
-        vig.addColorStop(1, "rgba(7, 5, 4, 1)");
+        vig.addColorStop(0, "rgba(7, 6, 6, 0)");
+        vig.addColorStop(0.75, "rgba(7, 6, 6, 0.38)");
+        vig.addColorStop(1, "rgba(7, 6, 6, 1)");
         wCtx.fillStyle = vig;
         wCtx.fillRect(0, 0, P, P);
       } catch (err) {
-        console.warn("Pixel processing skipped (CORS):", err);
+        console.warn("Pixel processing skipped:", err);
       }
 
-      // Copy processed photo to high-res photoProcCanvas (SxS)
       photoProcCanvas.width = S;
       photoProcCanvas.height = S;
       photoProcCtx.imageSmoothingEnabled = true;
       photoProcCtx.imageSmoothingQuality = "high";
       photoProcCtx.drawImage(workCanvas, 0, 0, S, S);
 
-      // Per-Pixel Compositing: mask processed photo onto crisp dense text strokes
+      // Per-pixel compositing onto crisp 60-language text strokes
       compositeCanvas.width = S;
       compositeCanvas.height = S;
       compositeCtx.clearRect(0, 0, S, S);
@@ -1056,20 +972,21 @@
 
     /**
      * =========================================================================
-     * 4. SPATIAL LANGUAGE LOOKUP
+     * 4. SCROLL MAPPING & SPATIAL LANGUAGE LOOKUP
      * =========================================================================
      */
-    function getPortraitDrawMetrics() {
-      // Fit square portrait cleanly inside viewport with generous presence
-      const baseSize = Math.min(viewW, viewH) * 0.96;
-      const drawSize = baseSize * camera.zoom;
-      const offsetX = viewW / 2 - drawSize / 2 + camera.x * drawSize;
-      const offsetY = viewH / 2 - drawSize / 2 + camera.y * drawSize;
-      return { drawSize, offsetX, offsetY };
+    function getScrollMetrics(p) {
+      // Exponential camera pull-out from 14x macro zoom at p=0 to 1.0x full portrait at p=1
+      const zoom = Math.pow(14, 1 - p);
+      const baseSize = Math.min(viewW, viewH) * 0.94;
+      const drawSize = baseSize * zoom;
+      const offsetX = (viewW - drawSize) * 0.5;
+      const offsetY = (viewH - drawSize) * 0.5;
+      return { zoom, drawSize, offsetX, offsetY };
     }
 
     function lookupLanguageAtScreen(sx, sy) {
-      const { drawSize, offsetX, offsetY } = getPortraitDrawMetrics();
+      const { drawSize, offsetX, offsetY } = getScrollMetrics(smoothScroll);
       const normX = (sx - offsetX) / drawSize;
       const normY = (sy - offsetY) / drawSize;
       if (normX < 0 || normX > 1 || normY < 0 || normY > 1) return null;
@@ -1080,7 +997,6 @@
       const row = rowData[rowIdx];
       if (!row) return null;
 
-      // Binary search for x in row
       let lo = 0, hi = row.length - 1;
       while (lo <= hi) {
         const mid = (lo + hi) >> 1;
@@ -1096,155 +1012,104 @@
       return null;
     }
 
-    /**
-     * =========================================================================
-     * 5. LIVE CODE STORY RENDERER
-     * =========================================================================
-     */
-    let lastCodeSignature = "";
-    function updateCodeStory(elapsed) {
-      // Animated word counter (341 -> totalPhraseCount)
-      const countProgress = clamp((elapsed - 400) / 4800, 0, 1);
-      const currentCount = Math.round(341 + easeOutCubic(countProgress) * (totalPhraseCount - 341));
-      liveWordCountEl.textContent = currentCount.toLocaleString();
-
-      let html = "";
-      let activeLineIdx = -1;
-
-      for (let i = 0; i < CODE_STEPS.length; i++) {
-        const step = CODE_STEPS[i];
-        if (elapsed < step.start) break;
-        const p = clamp((elapsed - step.start) / (step.end - step.start), 0, 1);
-        const chars = Math.floor(p * step.text.length);
-        const typed = step.text.slice(0, chars);
-        const isTyping = p < 1;
-        if (isTyping) activeLineIdx = i;
-
-        // Subtle syntax highlighting
-        const colored = typed
-          .replace(/(const)\b/g, '<span class="text-[#d99b66]">$1</span>')
-          .replace(/('I love you')/g, '<span class="text-[#f5e4c8]">$1</span>')
-          .replace(/(60|true)/g, '<span class="text-[#e6c391]">$1</span>');
-
-        const cursorHtml = (isTyping || (i === CODE_STEPS.length - 1 && elapsed >= step.end))
-          ? '<span class="code-cursor"></span>'
-          : "";
-
-        html += `<div class="flex items-start gap-3">
-          <span class="text-[#f5e4c8]/30 select-none w-3 text-right">${i + 1}</span>
-          <span class="text-[#f5e4c8]/90">${colored}${cursorHtml}</span>
-        </div>`;
-      }
-
-      if (html !== lastCodeSignature) {
-        lastCodeSignature = html;
-        codeLinesEl.innerHTML = html;
-      }
+    function updateTargetScroll() {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      targetScroll = clamp(window.scrollY / maxScroll, 0, 1);
     }
 
+    window.addEventListener("scroll", updateTargetScroll, { passive: true });
+
     /**
      * =========================================================================
-     * 6. MAIN 60FPS RENDER LOOP
+     * 5. MAIN 60FPS RENDER LOOP (BUTTERY-SMOOTH LERP)
      * =========================================================================
      */
-    function render(now) {
+    function render() {
       requestAnimationFrame(render);
 
-      // Update Cinematic Intro Animation (~8.5s)
-      if (introActive && introStartTime !== null) {
-        const elapsed = now - introStartTime;
-        updateCodeStory(elapsed);
-
-        if (elapsed < 1800) {
-          setCaption("one love");
-          camera.zoom = 16.0 - (elapsed / 1800) * 0.6;
-          camera.targetZoom = camera.zoom;
-          revealProgress = 0;
-        } else if (elapsed < 5600) {
-          setCaption("one love, every language");
-          const p = (elapsed - 1800) / 3800;
-          const eased = easeInOutExpo(p);
-          camera.zoom = 15.4 - eased * 14.4;
-          camera.targetZoom = camera.zoom;
-          revealProgress = clamp((p - 0.55) / 0.45, 0, 0.35);
-        } else if (elapsed < INTRO_DURATION) {
-          setCaption("until it became you");
-          const p = (elapsed - 5600) / (INTRO_DURATION - 5600);
-          camera.zoom = 1.0;
-          camera.targetZoom = 1.0;
-          revealProgress = 0.35 + easeOutCubic(p) * 0.65;
-        } else {
-          introActive = false;
-          camera.zoom = 1.0;
-          camera.targetZoom = 1.0;
-          revealProgress = 1.0;
-          updateCodeStory(INTRO_DURATION + 100);
-        }
-      } else {
-        // Smooth interactive camera interpolation
-        camera.zoom += (camera.targetZoom - camera.zoom) * 0.14;
-        camera.x += (camera.targetX - camera.x) * 0.16;
-        camera.y += (camera.targetY - camera.y) * 0.16;
+      // Smooth lerp interpolation of scroll progress
+      smoothScroll += (targetScroll - smoothScroll) * 0.085;
+      if (Math.abs(targetScroll - smoothScroll) < 0.0001) {
+        smoothScroll = targetScroll;
       }
 
-      // Clear background
+      const p = smoothScroll;
+
+      // Update right-edge vertical scroll progress bar
+      scrollProgressBar.style.height = `${(p * 100).toFixed(1)}%`;
+
+      // Fade out scroll prompt as soon as user starts scrolling
+      const promptOpacity = clamp(1 - p * 12, 0, 1);
+      scrollPromptEl.style.opacity = promptOpacity.toFixed(3);
+      scrollPromptEl.style.transform = `translate(-50%, ${(1 - promptOpacity) * 14}px)`;
+
+      // Update milestone whisper caption
+      updateMilestoneCaption(p);
+
+      // Compute layer opacities strictly from scroll progress:
+      // At p = 0: photoOpacity = 0, surroundingText = 0, ONLY glowing center "I love you" is visible.
+      const surroundingAlpha = clamp((p - 0.04) / 0.28, 0, 1);
+      const photoReveal = easeOutCubic(clamp((p - 0.24) / 0.66, 0, 1));
+      const heroGlowAlpha = clamp(1 - (p - 0.18) / 0.32, 0, 1);
+
+      const { drawSize, offsetX, offsetY } = getScrollMetrics(p);
+
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = "#070504";
+      ctx.fillStyle = "#070606";
       ctx.fillRect(0, 0, viewW, viewH);
 
-      const { drawSize, offsetX, offsetY } = getPortraitDrawMetrics();
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
 
-      // Layer 1: Subtle dark-toned photo under-glow (adjustable, fades cleanly when zoomed deep)
-      if (revealProgress > 0.01 && tune.underglow > 0.001) {
-        const zoomFade = clamp(1 - (camera.zoom - 1.5) / 4.5, 0.18, 1);
-        ctx.globalAlpha = revealProgress * tune.underglow * zoomFade;
+      // Layer 1: Subtle adjustable photo clarity blend (strictly 0% at scroll 0%)
+      if (photoReveal > 0.002 && tune.clarity > 0.001) {
+        ctx.globalAlpha = photoReveal * tune.clarity;
         ctx.drawImage(photoProcCanvas, offsetX, offsetY, drawSize, drawSize);
       }
 
-      // Layer 2: Uniform warm text layer (fades out as portrait emerges)
-      if (revealProgress < 0.99) {
-        ctx.globalAlpha = 1 - revealProgress;
+      // Layer 2: Surrounding 60-language uniform warm text (fades in as user begins scrolling, fades out as portrait takes over)
+      if (surroundingAlpha > 0.002 && photoReveal < 0.995) {
+        ctx.globalAlpha = surroundingAlpha * (1 - photoReveal);
         ctx.drawImage(uniformTextCanvas, offsetX, offsetY, drawSize, drawSize);
       }
 
-      // Layer 3: Ultra-Sharp Per-Pixel Composited Typographic Portrait
-      if (revealProgress > 0.01) {
-        ctx.globalAlpha = revealProgress;
+      // Layer 3: Ultra-sharp per-pixel composited typographic portrait (emerges strictly on scroll)
+      if (photoReveal > 0.002) {
+        ctx.globalAlpha = photoReveal;
         ctx.drawImage(compositeCanvas, offsetX, offsetY, drawSize, drawSize);
+      }
+
+      // Layer 4: Glowing center hero "I love you" (100% crisp at scroll 0%, smoothly melts into portrait)
+      if (heroGlowAlpha > 0.002) {
+        ctx.globalAlpha = heroGlowAlpha;
+        ctx.drawImage(heroOnlyCanvas, offsetX, offsetY, drawSize, drawSize);
       }
 
       ctx.globalAlpha = 1;
 
-      // Layer 4: Interactive Spotlight Glow & Thin Circular Reticle
-      if (pointer.active) {
-        // Warm additive brightening under cursor
+      // Layer 5: Interactive hover/touch spotlight & thin circular reticle
+      if (pointer.active && p > 0.12) {
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
-        const spotR = 115;
+        const spotR = 110;
         const grad = ctx.createRadialGradient(pointer.x, pointer.y, 4, pointer.x, pointer.y, spotR);
-        grad.addColorStop(0, "rgba(245, 228, 200, 0.16)");
-        grad.addColorStop(0.45, "rgba(230, 195, 145, 0.07)");
-        grad.addColorStop(1, "rgba(230, 195, 145, 0)");
+        grad.addColorStop(0, "rgba(246, 234, 214, 0.16)");
+        grad.addColorStop(0.45, "rgba(232, 196, 154, 0.07)");
+        grad.addColorStop(1, "rgba(232, 196, 154, 0)");
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(pointer.x, pointer.y, spotR, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        // Refined thin circular reticle
-        ctx.strokeStyle = pointer.isDragging
-          ? "rgba(230, 195, 145, 0.85)"
-          : "rgba(245, 228, 200, 0.58)";
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "rgba(246, 234, 214, 0.55)";
+        ctx.lineWidth = 1.15;
         ctx.beginPath();
-        ctx.arc(pointer.x, pointer.y, pointer.isDragging ? 9 : 13, 0, Math.PI * 2);
+        ctx.arc(pointer.x, pointer.y, 12, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Tiny center dot
-        ctx.fillStyle = "rgba(245, 228, 200, 0.85)";
+        ctx.fillStyle = "rgba(246, 234, 214, 0.85)";
         ctx.beginPath();
         ctx.arc(pointer.x, pointer.y, 1.5, 0, Math.PI * 2);
         ctx.fill();
@@ -1252,8 +1117,8 @@
 
       ctx.restore();
 
-      // Layer 5: Floating Language Pill
-      if (pointer.active && !pointer.isDragging) {
+      // Layer 6: Floating language pill under pointer
+      if (pointer.active && p > 0.12) {
         const hit = lookupLanguageAtScreen(pointer.x, pointer.y);
         if (hit) {
           if (pointer.hoveredItem !== hit) {
@@ -1261,7 +1126,7 @@
             tooltipNameEl.textContent = hit.lang;
             tooltipPhraseEl.textContent = hit.text;
           }
-          const tx = clamp(pointer.x, 85, viewW - 85);
+          const tx = clamp(pointer.x, 90, viewW - 90);
           const ty = Math.max(58, pointer.y - 38);
           tooltipEl.style.transform = `translate(${tx}px, ${ty}px) translate(-50%, -50%)`;
           tooltipEl.style.opacity = "1";
@@ -1275,170 +1140,40 @@
 
     /**
      * =========================================================================
-     * 7. CAMERA INTERACTIONS (ZOOM, PAN, DOUBLE-TAP RESET)
+     * 6. POINTER SPOTLIGHT, UPLOAD, DRAG-AND-DROP & STUDIO CONTROLS
      * =========================================================================
      */
-    function startIntro() {
-      introActive = true;
-      introStartTime = performance.now();
-      revealProgress = 0;
-      camera.zoom = 16;
-      camera.targetZoom = 16;
-      camera.x = 0;
-      camera.y = 0;
-      camera.targetX = 0;
-      camera.targetY = 0;
-      currentCaption = "";
-      lastCodeSignature = "";
-      setCaption("one love");
-    }
-
-    function constrainPan() {
-      if (camera.targetZoom <= 1.02) {
-        camera.targetX = 0;
-        camera.targetY = 0;
-        return;
-      }
-      const maxPan = 0.5 * (1 - 1 / camera.targetZoom) + 0.08;
-      camera.targetX = clamp(camera.targetX, -maxPan, maxPan);
-      camera.targetY = clamp(camera.targetY, -maxPan, maxPan);
-    }
-
-    function zoomAt(newZoom, sx, sy) {
-      if (introActive) {
-        introActive = false;
-        revealProgress = 1;
-        setCaption("until it became you");
-        updateCodeStory(INTRO_DURATION + 100);
-      }
-      const oldZoom = camera.targetZoom;
-      const clamped = clamp(newZoom, 1.0, 10.0);
-      const baseSize = Math.min(viewW, viewH) * 0.96;
-
-      // Keep cursor point anchored
-      const relX = (sx - viewW / 2) / (baseSize * oldZoom) - camera.targetX;
-      const relY = (sy - viewH / 2) / (baseSize * oldZoom) - camera.targetY;
-      camera.targetZoom = clamped;
-      camera.targetX = (sx - viewW / 2) / (baseSize * clamped) - relX;
-      camera.targetY = (sy - viewH / 2) / (baseSize * clamped) - relY;
-      constrainPan();
-    }
-
-    function resetView() {
-      introActive = false;
-      revealProgress = 1;
-      camera.targetZoom = 1.0;
-      camera.targetX = 0;
-      camera.targetY = 0;
-    }
-
-    // Mouse Events
     canvas.addEventListener("mousemove", (e) => {
       pointer.active = true;
       pointer.x = e.clientX;
       pointer.y = e.clientY;
-      if (pointer.isDragging && camera.targetZoom > 1.01) {
-        const baseSize = Math.min(viewW, viewH) * 0.96 * camera.zoom;
-        camera.targetX = pointer.camStartX + (e.clientX - pointer.dragStartX) / baseSize;
-        camera.targetY = pointer.camStartY + (e.clientY - pointer.dragStartY) / baseSize;
-        constrainPan();
-      }
-    });
-
-    canvas.addEventListener("mousedown", (e) => {
-      if (e.button !== 0) return;
-      pointer.isDragging = true;
-      pointer.dragStartX = e.clientX;
-      pointer.dragStartY = e.clientY;
-      pointer.camStartX = camera.targetX;
-      pointer.camStartY = camera.targetY;
-    });
-
-    window.addEventListener("mouseup", () => {
-      pointer.isDragging = false;
     });
 
     canvas.addEventListener("mouseleave", () => {
       pointer.active = false;
-      pointer.isDragging = false;
     });
 
-    canvas.addEventListener("dblclick", resetView);
-
-    canvas.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.18 : 0.85;
-      zoomAt(camera.targetZoom * factor, e.clientX, e.clientY);
-    }, { passive: false });
-
-    // Touch Events (Spotlight, Drag Pan, Pinch Zoom, Double-Tap Reset)
     canvas.addEventListener("touchstart", (e) => {
       if (e.touches.length === 1) {
-        const t = e.touches[0];
-        const now = performance.now();
-        if (now - pointer.lastTapTime < 280) {
-          resetView();
-          pointer.lastTapTime = 0;
-          return;
-        }
-        pointer.lastTapTime = now;
         pointer.active = true;
-        pointer.x = t.clientX;
-        pointer.y = t.clientY;
-        pointer.isDragging = camera.targetZoom > 1.05;
-        pointer.dragStartX = t.clientX;
-        pointer.dragStartY = t.clientY;
-        pointer.camStartX = camera.targetX;
-        pointer.camStartY = camera.targetY;
-      } else if (e.touches.length === 2) {
-        pointer.isDragging = false;
-        pinchStartDist = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
-        pinchStartZoom = camera.targetZoom;
+        pointer.x = e.touches[0].clientX;
+        pointer.y = e.touches[0].clientY;
       }
     }, { passive: true });
 
     canvas.addEventListener("touchmove", (e) => {
-      e.preventDefault();
       if (e.touches.length === 1) {
-        const t = e.touches[0];
         pointer.active = true;
-        pointer.x = t.clientX;
-        pointer.y = t.clientY;
-        if (pointer.isDragging && camera.targetZoom > 1.05) {
-          const baseSize = Math.min(viewW, viewH) * 0.96 * camera.zoom;
-          camera.targetX = pointer.camStartX + (t.clientX - pointer.dragStartX) / baseSize;
-          camera.targetY = pointer.camStartY + (t.clientY - pointer.dragStartY) / baseSize;
-          constrainPan();
-        }
-      } else if (e.touches.length === 2 && pinchStartDist > 0) {
-        const dist = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
-        const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
-        const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-        zoomAt(pinchStartZoom * (dist / pinchStartDist), midX, midY);
+        pointer.x = e.touches[0].clientX;
+        pointer.y = e.touches[0].clientY;
       }
-    }, { passive: false });
+    }, { passive: true });
 
-    canvas.addEventListener("touchend", (e) => {
-      if (e.touches.length === 0) {
-        pointer.isDragging = false;
-        pinchStartDist = 0;
-        setTimeout(() => {
-          if (!pointer.isDragging) pointer.active = false;
-        }, 1200);
-      }
-    });
+    canvas.addEventListener("touchend", () => {
+      setTimeout(() => { pointer.active = false; }, 1100);
+    }, { passive: true });
 
-    /**
-     * =========================================================================
-     * 8. PHOTO UPLOAD, DRAG-AND-DROP & UI CONTROLS
-     * =========================================================================
-     */
+    // Photo upload
     function loadPhotoFile(file) {
       if (!file || !file.type.startsWith("image/")) return;
       const reader = new FileReader();
@@ -1447,8 +1182,7 @@
         img.onload = () => {
           currentSourceImage = img;
           processPhotoAndComposite();
-          startIntro();
-          showToast("Portrait transformed into 60 languages");
+          showToast("Photo loaded — scroll to reveal");
         };
         img.src = ev.target.result;
       };
@@ -1461,7 +1195,7 @@
       uploadInput.value = "";
     });
 
-    // Global Drag & Drop
+    // Global drag & drop
     window.addEventListener("dragover", (e) => {
       e.preventDefault();
       dropOverlay.style.opacity = "1";
@@ -1477,92 +1211,33 @@
       }
     });
 
-    // Replay
-    document.getElementById("btnReplay").addEventListener("click", () => {
-      tunePopoverEl.classList.add("hidden");
-      tunePopoverEl.classList.remove("flex");
-      startIntro();
-    });
-
-    // Tune Popover
-    document.getElementById("btnTune").addEventListener("click", () => {
-      const isHidden = tunePopoverEl.classList.contains("hidden");
-      tunePopoverEl.classList.toggle("hidden", !isHidden);
-      tunePopoverEl.classList.toggle("flex", isHidden);
-    });
-
-    // Tone Preset Buttons
-    document.querySelectorAll(".tone-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        tune.tone = btn.dataset.tone;
-        document.querySelectorAll(".tone-btn").forEach((b) => {
-          const active = b.dataset.tone === tune.tone;
-          b.classList.toggle("border-[#e6c391]/60", active);
-          b.classList.toggle("bg-[#e6c391]/20", active);
-          b.classList.toggle("text-[#f5e4c8]", active);
-          b.classList.toggle("border-[#f5e4c8]/15", !active);
-          b.classList.toggle("text-[#f5e4c8]/75", !active);
-        });
-        processPhotoAndComposite();
-      });
-    });
-
-    // Sliders
-    const sliderUnderglow = document.getElementById("sliderUnderglow");
+    // Clarity & Contrast sliders
+    const sliderClarity = document.getElementById("sliderClarity");
     const sliderContrast = document.getElementById("sliderContrast");
-    const sliderSharpen = document.getElementById("sliderSharpen");
 
-    sliderUnderglow.addEventListener("input", () => {
-      tune.underglow = sliderUnderglow.value / 100;
-      document.getElementById("valUnderglow").textContent = `${sliderUnderglow.value}%`;
+    sliderClarity.addEventListener("input", () => {
+      tune.clarity = sliderClarity.value / 100;
     });
 
     let reprocessTimer = null;
-    function scheduleReprocess() {
-      clearTimeout(reprocessTimer);
-      reprocessTimer = setTimeout(processPhotoAndComposite, 60);
-    }
-
     sliderContrast.addEventListener("input", () => {
       tune.contrast = sliderContrast.value / 100;
-      document.getElementById("valContrast").textContent = tune.contrast.toFixed(2);
-      scheduleReprocess();
+      clearTimeout(reprocessTimer);
+      reprocessTimer = setTimeout(processPhotoAndComposite, 55);
     });
 
-    sliderSharpen.addEventListener("input", () => {
-      tune.sharpen = sliderSharpen.value / 100;
-      document.getElementById("valSharpen").textContent = `${sliderSharpen.value}%`;
-      scheduleReprocess();
+    // Tone switcher button (Sepia Rose -> True Color -> Noir B&W)
+    const btnTone = document.getElementById("btnTone");
+    btnTone.addEventListener("click", () => {
+      toneIndex = (toneIndex + 1) % TONES.length;
+      tune.tone = TONES[toneIndex].id;
+      btnTone.textContent = TONES[toneIndex].label;
+      processPhotoAndComposite();
     });
 
-    document.getElementById("btnResetTune").addEventListener("click", () => {
-      tune.tone = "sepia-rose";
-      tune.underglow = 0.14;
-      tune.contrast = 1.22;
-      tune.sharpen = 0.65;
-      sliderUnderglow.value = 14;
-      sliderContrast.value = 122;
-      sliderSharpen.value = 65;
-      document.getElementById("valUnderglow").textContent = "14%";
-      document.getElementById("valContrast").textContent = "1.22";
-      document.getElementById("valSharpen").textContent = "65%";
-      document.querySelector('.tone-btn[data-tone="sepia-rose"]').click();
-    });
-
-    // Code Card Toggle
-    function setCodeCardVisible(visible) {
-      codeCardVisible = visible;
-      codeCardEl.classList.toggle("card-hidden", !visible);
-      document.getElementById("btnToggleCodeCard").textContent = visible ? "Visible" : "Hidden";
-    }
-    document.getElementById("btnCloseCodeCard").addEventListener("click", () => setCodeCardVisible(false));
-    document.getElementById("btnToggleCodeCard").addEventListener("click", () => setCodeCardVisible(!codeCardVisible));
-
-    // Gift Mode (Hide UI / Press H)
+    // Gift Mode toggle (eye icon or press 'H')
     function toggleGiftMode() {
       document.body.classList.toggle("gift-mode");
-      tunePopoverEl.classList.add("hidden");
-      tunePopoverEl.classList.remove("flex");
     }
     document.getElementById("btnGiftMode").addEventListener("click", toggleGiftMode);
     document.getElementById("giftExitHint").addEventListener("click", toggleGiftMode);
@@ -1572,7 +1247,7 @@
 
     /**
      * =========================================================================
-     * 9. RESIZE & BOOTSTRAP
+     * 7. RESIZE & BOOTSTRAP
      * =========================================================================
      */
     function resizeViewport() {
@@ -1583,6 +1258,7 @@
       canvas.height = Math.floor(viewH * dpr);
       canvas.style.width = viewW + "px";
       canvas.style.height = viewH + "px";
+      updateTargetScroll();
     }
 
     window.addEventListener("resize", () => {
@@ -1591,6 +1267,7 @@
     });
 
     window.onload = function () {
+      window.scrollTo(0, 0);
       resizeViewport();
       buildTextMaskAndGrid();
 
@@ -1600,18 +1277,15 @@
         img.onload = () => {
           currentSourceImage = img;
           processPhotoAndComposite();
-          startIntro();
           requestAnimationFrame(render);
         };
         img.onerror = () => {
           processPhotoAndComposite();
-          startIntro();
           requestAnimationFrame(render);
         };
         img.src = CUSTOM_PHOTO_URL;
       } else {
         processPhotoAndComposite();
-        startIntro();
         requestAnimationFrame(render);
       }
     };
