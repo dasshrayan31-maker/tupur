@@ -46,6 +46,32 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    body.is-locked {
+      overflow: hidden;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    /* Password Lock Screen */
+    #passwordGate {
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s ease;
+    }
+    #passwordGate.unlocked {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .shake-error {
+      animation: shakeError 0.38s ease;
+    }
+
     /* Tall scroll track driving the 0% -> 100% reveal */
     #scrollTrack {
       position: relative;
@@ -208,7 +234,47 @@
     }
   </style>
 </head>
-<body>
+<body class="is-locked">
+
+  <!-- Password Lock Screen Overlay -->
+  <div id="passwordGate" class="fixed inset-0 z-[70] bg-[#070606] flex items-center justify-center px-5">
+    <div id="passwordCard" class="glass-surface rounded-3xl p-7 sm:p-9 w-full max-w-[360px] text-center flex flex-col items-center gap-5">
+      <div class="w-11 h-11 rounded-full border border-[#e8c49a]/30 bg-[#e8c49a]/10 flex items-center justify-center text-[#e8c49a]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+        </svg>
+      </div>
+
+      <div>
+        <h2 class="serif-editorial italic text-3xl text-[#f6ead6] tracking-wide">Private Gift</h2>
+        <p class="text-xs text-[#e8c49a]/75 mt-1">Enter the secret password to open</p>
+      </div>
+
+      <form id="passwordForm" class="w-full flex flex-col gap-3">
+        <div class="relative w-full">
+          <input
+            id="passwordInput"
+            type="password"
+            autocomplete="off"
+            placeholder="Enter password..."
+            class="w-full rounded-full bg-[#070606]/75 border border-[#e8c49a]/25 focus:border-[#e8c49a]/70 outline-none px-4 py-3 pr-11 text-sm text-[#f6ead6] placeholder-[#f6ead6]/35 transition-colors text-center tracking-widest"
+          />
+          <button type="button" id="btnTogglePassVis" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#e8c49a]/65 hover:text-[#e8c49a] p-1 cursor-pointer" title="Show / Hide Password">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+        </div>
+
+        <p id="passwordError" class="text-[11px] text-rose-400 h-4 opacity-0 transition-opacity">Incorrect password. Try again.</p>
+
+        <button type="submit" class="w-full rounded-full py-3 text-xs uppercase tracking-[0.22em] font-medium bg-[#e8c49a] text-[#070606] hover:bg-[#f6ead6] active:scale-[0.98] transition-all cursor-pointer shadow-[0_0_24px_rgba(232,196,154,0.28)]">
+          Unlock
+        </button>
+      </form>
+    </div>
+  </div>
 
   <!-- Brief Fade-in Loader -->
   <div id="stageLoader" class="fixed inset-0 z-50 bg-[#070606] flex flex-col items-center justify-center gap-3 pointer-events-none">
@@ -344,11 +410,18 @@
 
   <script>
     // =========================================================================
+    // PASSWORD LOCK SETTING:
+    // Change "2026" to your own secret password.
+    // Leave empty ("") if you want to disable the password lock screen.
+    // =========================================================================
+    const SITE_PASSWORD = "swastik";
+
+    // =========================================================================
     // PERSONAL PHOTO SETTING:
-    // Put your photo filename here (e.g. "my-photo.jpg") when hosting online.
+    // Put your photo filename here (e.g. "./my-photo.jpg") when hosting online.
     // If it is missing or fails to load, the built-in studio portrait is used.
     // =========================================================================
-    const CUSTOM_PHOTO_URL = "my-photo.jpg";
+    const CUSTOM_PHOTO_URL = "./my-photo.jpg";
 
     /**
      * =========================================================================
@@ -423,6 +496,13 @@
      * DOM REFERENCES & ADAPTIVE ENGINE CONFIGURATION
      * =========================================================================
      */
+    const passwordGate = document.getElementById("passwordGate");
+    const passwordCard = document.getElementById("passwordCard");
+    const passwordForm = document.getElementById("passwordForm");
+    const passwordInput = document.getElementById("passwordInput");
+    const passwordError = document.getElementById("passwordError");
+    const btnTogglePassVis = document.getElementById("btnTogglePassVis");
+
     const canvas = document.getElementById("portraitCanvas");
     const ctx = canvas.getContext("2d", { alpha: false });
 
@@ -489,6 +569,7 @@
     let currentCaption = "";
     let lastFrameTime = performance.now();
     let needsRender = true;
+    let isSiteUnlocked = !SITE_PASSWORD || SITE_PASSWORD.trim() === "";
 
     // Pointer / Spotlight state (suppressed during vertical touch scroll)
     const pointer = {
@@ -500,6 +581,52 @@
       touchStartY: 0,
       isScrollingTouch: false
     };
+
+    /**
+     * =========================================================================
+     * 0. PASSWORD GATE LOGIC
+     * =========================================================================
+     */
+    function unlockSite() {
+      isSiteUnlocked = true;
+      document.body.classList.remove("is-locked");
+      passwordGate.classList.add("unlocked");
+      setTimeout(() => {
+        passwordGate.style.display = "none";
+      }, 680);
+    }
+
+    function initPasswordGate() {
+      if (isSiteUnlocked) {
+        document.body.classList.remove("is-locked");
+        passwordGate.style.display = "none";
+        return;
+      }
+
+      btnTogglePassVis.addEventListener("click", () => {
+        passwordInput.type = passwordInput.type === "password" ? "text" : "password";
+      });
+
+      passwordInput.addEventListener("input", () => {
+        passwordError.style.opacity = "0";
+      });
+
+      passwordForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (passwordInput.value.trim() === SITE_PASSWORD) {
+          unlockSite();
+        } else {
+          passwordError.style.opacity = "1";
+          passwordCard.classList.remove("shake-error");
+          void passwordCard.offsetWidth; // trigger reflow for shake animation
+          passwordCard.classList.add("shake-error");
+          passwordInput.value = "";
+          passwordInput.focus();
+        }
+      });
+
+      setTimeout(() => passwordInput.focus(), 250);
+    }
 
     /**
      * =========================================================================
@@ -1333,7 +1460,7 @@
     // Global drag & drop
     window.addEventListener("dragover", (e) => {
       e.preventDefault();
-      dropOverlay.style.opacity = "1";
+      if (isSiteUnlocked) dropOverlay.style.opacity = "1";
     });
     window.addEventListener("dragleave", (e) => {
       if (e.relatedTarget === null) dropOverlay.style.opacity = "0";
@@ -1341,6 +1468,7 @@
     window.addEventListener("drop", (e) => {
       e.preventDefault();
       dropOverlay.style.opacity = "0";
+      if (!isSiteUnlocked) return;
       if (e.dataTransfer.files && e.dataTransfer.files[0]) {
         loadPhotoFile(e.dataTransfer.files[0]);
       }
@@ -1423,6 +1551,7 @@
     document.getElementById("btnGiftMode").addEventListener("click", toggleGiftMode);
     document.getElementById("giftExitHint").addEventListener("click", toggleGiftMode);
     window.addEventListener("keydown", (e) => {
+      if (!isSiteUnlocked) return;
       if (e.key === "h" || e.key === "H") toggleGiftMode();
     });
 
@@ -1477,17 +1606,22 @@
 
     window.onload = function () {
       window.scrollTo(0, 0);
+      initPasswordGate();
       resizeViewport(true);
       buildTextMaskAndGrid();
 
       if (CUSTOM_PHOTO_URL && CUSTOM_PHOTO_URL.trim() !== "") {
         const img = new Image();
-        img.crossOrigin = "anonymous";
+        // Only set crossOrigin for external URLs so local GitHub Pages / Codespaces photos load reliably
+        if (/^https?:\/\//i.test(CUSTOM_PHOTO_URL)) {
+          img.crossOrigin = "anonymous";
+        }
         img.onload = () => {
           currentSourceImage = img;
           finishBoot();
         };
         img.onerror = () => {
+          console.warn("Could not load custom photo:", CUSTOM_PHOTO_URL);
           finishBoot();
         };
         img.src = CUSTOM_PHOTO_URL;
