@@ -232,6 +232,42 @@
     body.gift-mode #giftExitHint:hover {
       opacity: 0.92;
     }
+
+    /* Animated music equalizer bars */
+    @keyframes eqBar {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bars {
+      display: none;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+      width: 12px;
+    }
+    .eq-bars span {
+      display: block;
+      width: 2.5px;
+      height: 100%;
+      border-radius: 999px;
+      background-color: var(--champagne);
+      transform-origin: bottom;
+    }
+    #btnMusicToggle.is-playing .eq-bars {
+      display: flex;
+    }
+    #btnMusicToggle.is-playing .music-note-icon {
+      display: none;
+    }
+    #btnMusicToggle.is-playing .eq-bars span:nth-child(1) {
+      animation: eqBar 0.75s ease-in-out infinite;
+    }
+    #btnMusicToggle.is-playing .eq-bars span:nth-child(2) {
+      animation: eqBar 0.55s ease-in-out 0.15s infinite;
+    }
+    #btnMusicToggle.is-playing .eq-bars span:nth-child(3) {
+      animation: eqBar 0.85s ease-in-out 0.3s infinite;
+    }
   </style>
 </head>
 <body class="is-locked">
@@ -377,6 +413,25 @@
           Sepia Rose
         </button>
 
+        <div class="w-px h-4 bg-[#f6ead6]/15 shrink-0"></div>
+
+        <!-- Background Music Play/Pause & Upload MP3 -->
+        <div class="flex items-center gap-0.5 shrink-0">
+          <button id="btnMusicToggle" class="glass-btn p-2 sm:p-1.5 rounded-full text-[#e8c49a] border border-transparent cursor-pointer flex items-center justify-center" title="Play / Pause Music (Press M)">
+            <svg class="music-note-icon w-4 h-4 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" />
+            </svg>
+            <span class="eq-bars" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+          </button>
+          <button id="btnUploadAudio" class="glass-btn p-1.5 sm:p-1 rounded-full text-[#f6ead6]/65 hover:text-[#e8c49a] border border-transparent cursor-pointer" title="Choose MP3 Song">
+            <svg class="w-3.5 h-3.5 sm:w-3 sm:h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+          </button>
+        </div>
+
         <!-- Gift Mode Toggle (Eye Icon / Press H) -->
         <button id="btnGiftMode" class="glass-btn p-2 sm:p-1.5 rounded-full text-[#f6ead6]/80 border border-transparent cursor-pointer shrink-0" title="Gift Mode — Hide UI (Press H)">
           <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -394,6 +449,10 @@
 
   <!-- Hidden File Input -->
   <input type="file" id="photoUploadInput" accept="image/*" class="hidden" />
+  <input type="file" id="audioUploadInput" accept="audio/mpeg,audio/mp3,audio/*" class="hidden" />
+
+  <!-- Background MP3 Audio -->
+  <audio id="bgMusic" loop preload="auto" playsinline></audio>
 
   <!-- Drag & Drop Overlay -->
   <div id="dropOverlay" class="fixed inset-0 z-50 bg-[#070606]/85 backdrop-blur-md flex items-center justify-center opacity-0 pointer-events-none">
@@ -414,7 +473,7 @@
     // Change "2026" to your own secret password.
     // Leave empty ("") if you want to disable the password lock screen.
     // =========================================================================
-    const SITE_PASSWORD = "swastik";
+    const SITE_PASSWORD = "2026";
 
     // =========================================================================
     // PERSONAL PHOTO SETTING:
@@ -422,6 +481,13 @@
     // If it is missing or fails to load, the built-in studio portrait is used.
     // =========================================================================
     const CUSTOM_PHOTO_URL = "./my-photo.jpg";
+
+    // =========================================================================
+    // PERSONAL BACKGROUND SONG SETTING:
+    // Put your MP3 filename here (e.g. "./my-song.mp3") in the same folder when
+    // hosting online. It will auto-play smoothly when the site is unlocked.
+    // =========================================================================
+    const CUSTOM_SONG_URL = "./my-song.mp3";
 
     /**
      * =========================================================================
@@ -514,6 +580,10 @@
     const tooltipNameEl = document.getElementById("langTooltipName");
     const tooltipPhraseEl = document.getElementById("langTooltipPhrase");
     const uploadInput = document.getElementById("photoUploadInput");
+    const audioUploadInput = document.getElementById("audioUploadInput");
+    const bgMusic = document.getElementById("bgMusic");
+    const btnMusicToggle = document.getElementById("btnMusicToggle");
+    const btnUploadAudio = document.getElementById("btnUploadAudio");
     const dropOverlay = document.getElementById("dropOverlay");
     const toastBox = document.getElementById("toastBox");
 
@@ -571,6 +641,12 @@
     let needsRender = true;
     let isSiteUnlocked = !SITE_PASSWORD || SITE_PASSWORD.trim() === "";
 
+    // Audio state
+    let hasAudioSource = false;
+    let isMusicPlaying = false;
+    let userPausedMusic = false;
+    let audioFadeFrame = null;
+
     // Pointer / Spotlight state (suppressed during vertical touch scroll)
     const pointer = {
       active: false,
@@ -587,13 +663,18 @@
      * 0. PASSWORD GATE LOGIC
      * =========================================================================
      */
-    function unlockSite() {
+    function unlockSite(fromUserGesture = false) {
       isSiteUnlocked = true;
       document.body.classList.remove("is-locked");
       passwordGate.classList.add("unlocked");
       setTimeout(() => {
         passwordGate.style.display = "none";
       }, 680);
+
+      // Clicking "Unlock" is a valid user gesture -> guarantees background music autoplay on phones & desktop
+      if (fromUserGesture && hasAudioSource && !isMusicPlaying && !userPausedMusic) {
+        startMusicWithFade(true);
+      }
     }
 
     function initPasswordGate() {
@@ -614,7 +695,7 @@
       passwordForm.addEventListener("submit", (e) => {
         e.preventDefault();
         if (passwordInput.value.trim() === SITE_PASSWORD) {
-          unlockSite();
+          unlockSite(true);
         } else {
           passwordError.style.opacity = "1";
           passwordCard.classList.remove("shake-error");
@@ -829,7 +910,6 @@
       targetCtx.save();
       targetCtx.translate(cx, cy);
 
-      // Soft studio rim light
       const rim = targetCtx.createRadialGradient(u * 0.12, -u * 0.14, u * 0.25, 0, 0, u * 1.25);
       rim.addColorStop(0, "rgba(252, 222, 184, 0.32)");
       rim.addColorStop(0.55, "rgba(185, 122, 78, 0.10)");
@@ -1026,7 +1106,7 @@
      */
     function processPhotoAndComposite() {
       const S = ENGINE_SIZE;
-      const P = 900;
+      const P = window.innerWidth >= 768 ? 900 : 640;
       const workCanvas = document.createElement("canvas");
       workCanvas.width = P;
       workCanvas.height = P;
@@ -1049,7 +1129,7 @@
         const data = imgData.data;
         const len = data.length;
 
-        // A. Auto-levels histogram stretch (2nd to 98th percentile)
+        // Auto-levels histogram stretch (2nd to 98th percentile)
         const hist = new Uint32Array(256);
         for (let i = 0; i < len; i += 4) {
           const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) | 0;
@@ -1068,7 +1148,7 @@
         }
         const range = Math.max(24, high - low);
 
-        // B. 3x3 Unsharp-mask edge sharpening + S-curve contrast + film grading
+        // 3x3 Unsharp-mask edge sharpening + S-curve contrast + film grading
         const srcCopy = new Uint8ClampedArray(data);
         const sharpAmt = tune.sharpen * 1.15;
         const contrast = tune.contrast;
@@ -1127,7 +1207,6 @@
               outB = clamp(b * 0.99, 0, 1);
             }
 
-            // Subtle warm floor so dark strokes remain legible
             outR = clamp(outR * 0.94 + 0.042, 0, 1);
             outG = clamp(outG * 0.94 + 0.032, 0, 1);
             outB = clamp(outB * 0.94 + 0.025, 0, 1);
@@ -1140,7 +1219,6 @@
 
         wCtx.putImageData(imgData, 0, 0);
 
-        // Feathered radial vignette
         const vig = wCtx.createRadialGradient(P * 0.5, P * 0.5, P * 0.34, P * 0.5, P * 0.5, P * 0.52);
         vig.addColorStop(0, "rgba(7, 6, 6, 0)");
         vig.addColorStop(0.75, "rgba(7, 6, 6, 0.38)");
@@ -1157,7 +1235,6 @@
       photoProcCtx.imageSmoothingQuality = "high";
       photoProcCtx.drawImage(workCanvas, 0, 0, S, S);
 
-      // Per-pixel compositing onto crisp 60-language text strokes
       compositeCanvas.width = S;
       compositeCanvas.height = S;
       compositeCtx.clearRect(0, 0, S, S);
@@ -1175,7 +1252,6 @@
      * =========================================================================
      */
     function getScrollMetrics(p) {
-      // Exponential camera pull-out from 14x macro zoom at p=0 to 1.0x full portrait at p=1
       const zoom = Math.pow(14, 1 - p);
       const baseSize = Math.min(viewW, viewH) * 0.94;
       const drawSize = baseSize * zoom;
@@ -1184,11 +1260,6 @@
       return { zoom, drawSize, offsetX, offsetY };
     }
 
-    /**
-     * Viewport Frustum Culling:
-     * Only blits the visible slice of the offscreen canvas to the screen,
-     * keeping 60/120fps silky smooth even at 14x macro zoom on mobile.
-     */
     function drawCroppedLayer(sourceCanvas, offsetX, offsetY, drawSize) {
       const visLeft = Math.max(0, offsetX);
       const visTop = Math.max(0, offsetY);
@@ -1258,7 +1329,6 @@
 
       const diff = targetScroll - smoothScroll;
       if (Math.abs(diff) > 0.00015) {
-        // Framerate-independent exponential damping
         const factor = 1 - Math.exp(-dt * 9.5);
         smoothScroll += diff * factor;
         needsRender = true;
@@ -1267,25 +1337,19 @@
         needsRender = true;
       }
 
-      // Smart idle-frame skipping: saves GPU & battery when nothing changed
       if (!needsRender) return;
       needsRender = false;
 
       const p = smoothScroll;
 
-      // Update right-edge vertical scroll progress bar
       scrollProgressBar.style.height = `${(p * 100).toFixed(1)}%`;
 
-      // Fade out scroll prompt as soon as user starts scrolling
       const promptOpacity = clamp(1 - p * 12, 0, 1);
       scrollPromptEl.style.opacity = promptOpacity.toFixed(3);
       scrollPromptEl.style.transform = `translate(-50%, ${(1 - promptOpacity) * 14}px)`;
 
-      // Update milestone whisper caption
       updateMilestoneCaption(p);
 
-      // Compute layer opacities strictly from scroll progress:
-      // At p = 0: photoOpacity = 0, surroundingText = 0, ONLY glowing center "I love you" is visible.
       const surroundingAlpha = clamp((p - 0.04) / 0.28, 0, 1);
       const photoReveal = easeOutCubic(clamp((p - 0.24) / 0.66, 0, 1));
       const heroGlowAlpha = clamp(1 - (p - 0.18) / 0.32, 0, 1);
@@ -1300,25 +1364,21 @@
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
 
-      // Layer 1: Subtle adjustable photo clarity blend (strictly 0% at scroll 0%)
       if (photoReveal > 0.002 && tune.clarity > 0.001) {
         ctx.globalAlpha = photoReveal * tune.clarity;
         drawCroppedLayer(photoProcCanvas, offsetX, offsetY, drawSize);
       }
 
-      // Layer 2: Surrounding 60-language uniform warm text
       if (surroundingAlpha > 0.002 && photoReveal < 0.995) {
         ctx.globalAlpha = surroundingAlpha * (1 - photoReveal);
         drawCroppedLayer(uniformTextCanvas, offsetX, offsetY, drawSize);
       }
 
-      // Layer 3: Ultra-sharp per-pixel composited typographic portrait
       if (photoReveal > 0.002) {
         ctx.globalAlpha = photoReveal;
         drawCroppedLayer(compositeCanvas, offsetX, offsetY, drawSize);
       }
 
-      // Layer 4: Glowing center hero "I love you"
       if (heroGlowAlpha > 0.002) {
         ctx.globalAlpha = heroGlowAlpha;
         drawCroppedLayer(heroOnlyCanvas, offsetX, offsetY, drawSize);
@@ -1326,7 +1386,6 @@
 
       ctx.globalAlpha = 1;
 
-      // Layer 5: Interactive hover/touch spotlight & thin circular reticle
       if (pointer.active && !pointer.isScrollingTouch && p > 0.12) {
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
@@ -1355,7 +1414,6 @@
 
       ctx.restore();
 
-      // Layer 6: Floating language pill under pointer
       if (pointer.active && !pointer.isScrollingTouch && p > 0.12) {
         const hit = lookupLanguageAtScreen(pointer.x, pointer.y);
         if (hit) {
@@ -1375,6 +1433,144 @@
         tooltipEl.style.opacity = "0";
       }
     }
+
+    /**
+     * =========================================================================
+     * 5B. BACKGROUND MP3 MUSIC ENGINE (AUTOPLAY ON UNLOCK, FADE-IN & UPLOAD)
+     * =========================================================================
+     */
+    function fadeVolumeTo(targetVol, durationMs = 1400) {
+      cancelAnimationFrame(audioFadeFrame);
+      const startVol = bgMusic.volume;
+      const startTime = performance.now();
+
+      function step(now) {
+        const t = clamp((now - startTime) / durationMs, 0, 1);
+        bgMusic.volume = startVol + (targetVol - startVol) * t;
+        if (t < 1) {
+          audioFadeFrame = requestAnimationFrame(step);
+        }
+      }
+      audioFadeFrame = requestAnimationFrame(step);
+    }
+
+    function updateMusicUI() {
+      if (isMusicPlaying) {
+        btnMusicToggle.classList.add("is-playing");
+      } else {
+        btnMusicToggle.classList.remove("is-playing");
+      }
+    }
+
+    function startMusicWithFade(silentIfBlocked = false) {
+      if (!hasAudioSource) return Promise.resolve(false);
+      bgMusic.volume = 0;
+      const playPromise = bgMusic.play();
+      if (playPromise !== undefined) {
+        return playPromise.then(() => {
+          isMusicPlaying = true;
+          userPausedMusic = false;
+          updateMusicUI();
+          fadeVolumeTo(0.65, 1500);
+          return true;
+        }).catch(() => {
+          if (!silentIfBlocked) {
+            showToast("Tap the music icon to play song");
+          }
+          return false;
+        });
+      }
+      return Promise.resolve(false);
+    }
+
+    function toggleMusic() {
+      if (!hasAudioSource) {
+        audioUploadInput.click();
+        return;
+      }
+      if (isMusicPlaying) {
+        bgMusic.pause();
+        isMusicPlaying = false;
+        userPausedMusic = true;
+        updateMusicUI();
+        showToast("Music paused");
+      } else {
+        startMusicWithFade(false);
+        showToast("Playing background song");
+      }
+    }
+
+    function initBackgroundMusic() {
+      const hasCustomSong = Boolean(CUSTOM_SONG_URL && CUSTOM_SONG_URL.trim() !== "");
+
+      const removeUnlockListeners = () => {
+        window.removeEventListener("pointerdown", unlockAutoplay);
+        window.removeEventListener("touchstart", unlockAutoplay);
+        window.removeEventListener("click", unlockAutoplay);
+        window.removeEventListener("keydown", unlockAutoplay);
+      };
+
+      const tryAutoplay = () => {
+        if (!isSiteUnlocked || !hasAudioSource || isMusicPlaying || userPausedMusic) return;
+        startMusicWithFade(true).then((started) => {
+          if (started) {
+            removeUnlockListeners();
+          }
+        });
+      };
+
+      const unlockAutoplay = (e) => {
+        if (!isSiteUnlocked) return;
+        if (userPausedMusic) {
+          removeUnlockListeners();
+          return;
+        }
+        if (e && e.target && (btnMusicToggle.contains(e.target) || btnUploadAudio.contains(e.target))) {
+          return;
+        }
+        tryAutoplay();
+      };
+
+      bgMusic.addEventListener("canplay", () => {
+        hasAudioSource = true;
+        tryAutoplay();
+      });
+
+      bgMusic.addEventListener("error", () => {
+        hasAudioSource = false;
+        isMusicPlaying = false;
+        updateMusicUI();
+      });
+
+      if (hasCustomSong) {
+        hasAudioSource = true;
+        bgMusic.src = CUSTOM_SONG_URL;
+        bgMusic.load();
+      }
+
+      window.addEventListener("pointerdown", unlockAutoplay, { passive: true });
+      window.addEventListener("touchstart", unlockAutoplay, { passive: true });
+      window.addEventListener("click", unlockAutoplay, { passive: true });
+      window.addEventListener("keydown", unlockAutoplay, { passive: true });
+
+      tryAutoplay();
+    }
+
+    btnMusicToggle.addEventListener("click", toggleMusic);
+    btnUploadAudio.addEventListener("click", () => audioUploadInput.click());
+
+    audioUploadInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      bgMusic.src = url;
+      bgMusic.load();
+      hasAudioSource = true;
+      userPausedMusic = false;
+      startMusicWithFade(false);
+      showToast(`Playing: ${file.name}`);
+      audioUploadInput.value = "";
+    });
 
     /**
      * =========================================================================
@@ -1470,7 +1666,17 @@
       dropOverlay.style.opacity = "0";
       if (!isSiteUnlocked) return;
       if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-        loadPhotoFile(e.dataTransfer.files[0]);
+        const file = e.dataTransfer.files[0];
+        if (file.type.startsWith("audio/")) {
+          const url = URL.createObjectURL(file);
+          bgMusic.src = url;
+          bgMusic.load();
+          hasAudioSource = true;
+          startMusicWithFade(false);
+          showToast(`Playing: ${file.name}`);
+        } else {
+          loadPhotoFile(file);
+        }
       }
     });
 
@@ -1553,6 +1759,7 @@
     window.addEventListener("keydown", (e) => {
       if (!isSiteUnlocked) return;
       if (e.key === "h" || e.key === "H") toggleGiftMode();
+      if (e.key === "m" || e.key === "M") toggleMusic();
     });
 
     /**
@@ -1608,6 +1815,7 @@
       window.scrollTo(0, 0);
       initPasswordGate();
       resizeViewport(true);
+      initBackgroundMusic();
       buildTextMaskAndGrid();
 
       if (CUSTOM_PHOTO_URL && CUSTOM_PHOTO_URL.trim() !== "") {
